@@ -6,11 +6,10 @@ export interface Coverage {
   muscle: MuscleId
   /**
    * Effective sets: a set counts fully toward a muscle taking >= 50% of the
-   * work, half toward 20-49%, and a quarter toward anything the exercise
-   * lists as secondary. This is the standard way volume is counted.
+   * work, half toward 20-49%, and a quarter toward anything listed as
+   * secondary. This is the standard way training volume is counted.
    */
   sets: number
-  /** Which days contribute, for the tooltip. */
   days: string[]
 }
 
@@ -32,13 +31,13 @@ export function coverageForDays(days: Day[]): Coverage[] {
         const t = totals.get(p.muscle)
         if (!t) continue
         t.sets += block.sets * weight(p.share)
-        t.days.add(day.label)
+        t.days.add(day.title)
       }
       for (const s of ex.secondary) {
         const t = totals.get(s)
         if (!t) continue
         t.sets += block.sets * 0.25
-        t.days.add(day.label)
+        t.days.add(day.title)
       }
     }
   }
@@ -55,7 +54,7 @@ export function coverageForDays(days: Day[]): Coverage[] {
 
 export function coverageForProgram(
   program: Program,
-  includeAddons: boolean,
+  includeAddons = true,
 ): Coverage[] {
   const days = includeAddons
     ? program.days
@@ -64,9 +63,8 @@ export function coverageForProgram(
 }
 
 /**
- * Rough weekly targets for a trainee at this stage. Below the low number is
- * maintenance at best; above the high number is more than is useful for
- * someone three months in who is also in a calorie deficit.
+ * Rough weekly targets. Below the low number is maintenance at best; above
+ * the high number is more than most people can recover from alongside a job.
  */
 export function verdict(sets: number): {
   label: string
@@ -74,6 +72,14 @@ export function verdict(sets: number): {
 } {
   if (sets <= 0) return { label: 'Not trained', tone: 'none' }
   if (sets < 4) return { label: 'Light', tone: 'low' }
-  if (sets <= 16) return { label: 'Good', tone: 'ok' }
+  if (sets <= 18) return { label: 'Good', tone: 'ok' }
   return { label: 'High', tone: 'high' }
+}
+
+/** Total working sets in a program week. */
+export function totalSets(program: Program): number {
+  return program.days.reduce(
+    (sum, d) => sum + d.blocks.reduce((s, blk) => s + blk.sets, 0),
+    0,
+  )
 }

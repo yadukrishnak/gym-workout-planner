@@ -1,11 +1,38 @@
-# Gym Plan — 4 + 2 Day Split
+# Workout Planner
 
-A personal training web app built for Yadu: six training days (four core, two
-optional add-ons), every exercise matched to the equipment actually present in
-his gym, with animated demonstrations, a per-muscle-head breakdown, three
-alternatives per movement, and a weight log.
+A free gym training site: five complete programmes from 3 to 6 days a week,
+137 exercises with animated demonstrations, a breakdown of which individual
+muscle heads each movement works, three swappable alternatives per exercise,
+and a per-set weight log. No account, no backend, no tracking.
 
----
+## Programmes
+
+| Programme | Structure | Level | Days |
+| --- | --- | --- | --- |
+| 3-Day Push / Pull / Legs | Push, Pull, Legs | Beginner | 3 |
+| 4-Day Upper / Lower | Upper A, Lower A, Upper B, Lower B | Intermediate | 4 |
+| 5-Day PPL + Upper / Lower | Push, Pull, Legs, Upper, Lower | Intermediate | 5 |
+| 6-Day Push / Pull / Legs | PPL run twice | Advanced | 6 |
+| 4 + 2 Day Split | 4 core days + 2 optional add-ons | Beginner | 6 |
+
+Each programme page states who it suits **and what it gives up**. No split is
+free of trade-offs, and the site says so rather than selling every option as
+optimal.
+
+## What makes it different
+
+- **Alternatives are real exercises, not footnotes.** Tap an alternative and it
+  swaps into the session with its own animation, muscle breakdown, cues and
+  common mistake. Your log follows the exercise you actually performed.
+- **46 individual muscle heads**, not six muscle groups. Chest splits into
+  clavicular, sternal and costal heads; hamstrings into biceps femoris long and
+  short head, semitendinosus and semimembranosus; calves into gastrocnemius and
+  soleus. Each one explains what it does and why it matters.
+- **Weekly coverage view** grades effective sets per muscle head, so a gap is
+  visible before it becomes a weak point.
+- **Honest trade-offs.** The guide states plainly that training builds muscle
+  but food decides bodyweight, and that a 4-day split performs about as well as
+  a 6-day one for most people.
 
 ## Running it
 
@@ -17,11 +44,6 @@ npm install
 npm run dev
 ```
 
-Then open http://localhost:5173 (Vite will pick another port if that one is
-busy).
-
-Other scripts:
-
 | Script | What it does |
 | --- | --- |
 | `npm run dev` | Dev server with hot reload |
@@ -30,97 +52,75 @@ Other scripts:
 | `npm run typecheck` | Type-check only |
 | `npm run lint` | oxlint |
 
-### A note on the folder name
+### Windows note
 
-This project lives under a folder called **`R&D`**. The `&` is a command
-separator in Windows `cmd.exe`, which corrupts the `PATH` that npm passes to
-scripts, and Windows PowerShell 5.1 does not support `&&` at all. Both problems
-were hit while building this.
+This project was developed under a folder containing an `&`, which is a command
+separator in `cmd.exe` and corrupts the `PATH` npm passes to scripts. Windows
+PowerShell 5.1 also lacks `&&`. Both are worked around:
 
-They are worked around here:
-
-- `package.json` scripts call `node node_modules/<tool>` directly instead of
+- `package.json` scripts call `node node_modules/<tool>` directly rather than
   relying on `node_modules/.bin` being on `PATH`.
-- `scripts/build.mjs` chains type-check and bundle through Node rather than
-  with `&&`.
-- `postcss.config.js` and `tailwind.config.js` resolve their paths relative to
-  themselves, not to the current working directory, and use forward slashes.
+- `scripts/build.mjs` chains type-check and bundle through Node, not `&&`.
+- `postcss.config.js` and `tailwind.config.js` resolve paths relative to
+  themselves, with forward slashes, so the build never depends on the current
+  working directory.
 
-The workarounds are robust, but **renaming the parent folder to something
-without `&` (for example `RnD` or `R-and-D`) would remove the whole class of
-problem** and is worth doing if other tooling starts misbehaving.
+## Deploying
 
----
+Connected to Vercel. Pushing to `main` redeploys automatically. There is no
+backend, no database and no environment variable to set.
 
-## Deploying to Vercel
+`vercel.json` rewrites all paths to `/` because routing is hash-based
+(`#/program/ul-4`), which keeps programme URLs shareable.
 
-The repo already contains `vercel.json`.
-
-1. Push this folder to a GitHub repository.
-2. At vercel.com, choose **Add New → Project** and import that repository.
-3. If the repository root is the parent folder rather than this one, set
-   **Root Directory** to `workout-app`.
-4. Framework preset: **Vite**. Build command `npm run build`, output
-   directory `dist`. Vercel normally detects these.
-5. Deploy.
-
-There is no backend, no database and no environment variable to set. The free
-tier is sufficient.
-
----
-
-## How it is put together
+## Architecture
 
 ```
 src/
-  types.ts               Shared TypeScript types
+  types.ts                 Shared types
   data/
-    muscles.ts           47 individual muscle heads, grouped, with plain-language roles
-    exercises.ts         The exercise library: muscles, cues, mistakes, 3 alternatives each
-    programs.ts          Which exercises run on which day, with sets/reps/rest
+    muscles.ts             46 muscle heads, grouped, with plain-language roles
+    exercises/
+      chest.ts  back.ts  shoulders.ts
+      arms.ts   legs.ts  core.ts      The library, split by region
+      index.ts                        Combines them; resolves alternatives
+    programs.ts            The five programmes and the training rules
   lib/
-    storage.ts           localStorage read/write for the weight log
-    coverage.ts          Weekly effective-sets calculation per muscle
+    storage.ts             localStorage weight log
+    coverage.ts            Effective-sets calculation per muscle head
   components/
-    ExerciseAnimation.tsx  Cross-fades the start/finish frames
+    Dashboard.tsx          Programme catalogue, filters, comparison table
+    ProgramView.tsx        Overview, day tabs, coverage
+    ExerciseCard.tsx       One exercise: demo, tabs, swappable alternatives, log
+    ExerciseLibrary.tsx    Searchable/filterable library
+    CoverageView.tsx       Weekly muscle heatmap
+    GuideView.tsx          Training principles
+    ExerciseAnimation.tsx  Cross-fades start/finish frames
     MuscleEmphasis.tsx     Percentage bars per muscle head
     SetLogger.tsx          Per-set weight and rep inputs
-    ExerciseCard.tsx       One exercise: demo, tabs, logger
-    CoverageView.tsx       Weekly muscle heatmap
-    GuideView.tsx          Schedule, training rules, progression
-  App.tsx                Tabs and layout
+  App.tsx                  Hash router and layout
 ```
 
-### The important architectural decision
+### The key decision
 
-The programme is **data, not pages**. `exercises.ts` holds movements and
-`programs.ts` holds the day structure. Adding a 3-day, 4-day or 5-day programme
-later means adding another `Program` object to `programs.ts` and rendering a
-second set of tabs — no component needs rewriting. This was done deliberately
-because the stated plan is to open the app up to other people with different
-training frequencies.
+Programmes are **data, not pages**. Adding another split means adding a
+`Program` object to `programs.ts` — no component changes. Alternatives are
+stored as `altIds` referencing other library entries rather than inline text,
+which is precisely what lets an alternative render a full card of its own.
 
 ### Where the animations come from
 
-Each exercise has a `dbId` pointing at
+Each exercise carries a `dbId` pointing at
 [free-exercise-db](https://github.com/yuhonas/free-exercise-db), a public-domain
-dataset of ~870 exercises. It ships a start frame (`0.jpg`) and a finish frame
-(`1.jpg`) per movement; `ExerciseAnimation` cross-fades between them to show the
-rep. Images are served from jsDelivr and are not bundled.
+dataset of ~870 exercises with a start frame and a finish frame per movement.
+`ExerciseAnimation` cross-fades between them. Images are served from jsDelivr
+with raw.githubusercontent.com as a fallback host, and are not bundled.
 
-Public domain was chosen on purpose, since the plan is to share this app with
-other people. Scraped GIFs from commercial fitness sites would be both a
-licensing problem and fragile.
-
-Every exercise and every alternative also carries a "Watch demo" link to a
-YouTube search for that movement name, for when a real human demonstration is
-wanted.
-
----
+Public domain was a deliberate choice: scraped GIFs from commercial fitness
+sites would be both a licensing problem and fragile. All 137 image IDs are
+verified against the dataset.
 
 ## Muscle coverage maths
-
-A set counts toward a muscle as:
 
 | The exercise gives that muscle | The set counts as |
 | --- | --- |
@@ -128,32 +128,18 @@ A set counts toward a muscle as:
 | 20–49% | 0.5 set |
 | listed as secondary | 0.25 set |
 
-Weekly totals are then graded: under 4 is "Light", 4–16 is "Good", over 16 is
-"High". These thresholds suit a trainee around three months in who is also
-eating in a calorie deficit; they are a planning aid, not a rule.
+Weekly totals are graded: under 4 "Light", 4–18 "Good", over 18 "High". A
+planning aid, not a rule.
 
----
+## Responsive
 
-## Known gaps
-
-- **Calf and hip-thrust machines are unconfirmed.** No standing calf raise
-  machine was identifiable in the gym photos, so `standing_calf_raise` is
-  written against the Smith machine or leg press. Update `equipment` in
-  `exercises.ts` once confirmed.
-- **The gym walkthrough video was not reviewed** — no video tooling was
-  available in the environment that built this.
-- **Legs are trained once per week.** This is a deliberate trade for having an
-  arms day and a chest/back day. The Coverage view shows the consequence
-  honestly.
-- **No food tracking.** Deliberately out of scope for this version, though the
-  Guide view explains why nutrition — not training — is what decides the
-  weight target.
-
----
+Built for phone, tablet, laptop, desktop and TV. Content caps at 1700px and the
+exercise grid steps from 1 column to 4 as width allows. Inputs use 16px text on
+mobile so iOS does not zoom on focus.
 
 ## Disclaimer
 
-This is a personal training plan, not medical or clinical advice. Muscle
-emphasis percentages are coaching estimates, not measured EMG values. Stop any
-movement that causes sharp or joint pain and have technique checked by a
-qualified trainer.
+General training information, not medical or clinical advice, and not tailored
+to any individual. Muscle-emphasis percentages are coaching estimates, not
+measured EMG values. Stop any movement that causes sharp or joint pain and have
+your technique checked by a qualified trainer.

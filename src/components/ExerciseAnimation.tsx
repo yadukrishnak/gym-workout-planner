@@ -7,6 +7,11 @@ interface Props {
   /** ms per frame */
   speed?: number
   className?: string
+  /**
+   * Render as a play/pause button. Set false when this sits inside another
+   * clickable element — nested buttons are invalid HTML and React warns.
+   */
+  interactive?: boolean
 }
 
 /**
@@ -14,7 +19,13 @@ interface Props {
  * for each movement. Cross-fading between them shows the actual rep.
  * Both images are stacked; only opacity changes, so there is no reflow.
  */
-export function ExerciseAnimation({ dbId, name, speed = 900, className }: Props) {
+export function ExerciseAnimation({
+  dbId,
+  name,
+  speed = 900,
+  className,
+  interactive = true,
+}: Props) {
   const [baseIndex, setBaseIndex] = useState(0)
   const urls = frameUrls(dbId, baseIndex)
   const [frame, setFrame] = useState(0)
@@ -62,12 +73,19 @@ export function ExerciseAnimation({ dbId, name, speed = 900, className }: Props)
     )
   }
 
+  const Wrapper = interactive ? 'button' : 'div'
+  const wrapperProps = interactive
+    ? {
+        type: 'button' as const,
+        onClick: () => setPlaying((p) => !p),
+        title: playing ? 'Pause demonstration' : 'Play demonstration',
+      }
+    : {}
+
   return (
-    <button
-      type="button"
-      onClick={() => setPlaying((p) => !p)}
-      title={playing ? 'Pause demonstration' : 'Play demonstration'}
-      className={`relative overflow-hidden rounded-lg bg-white border border-line group ${className ?? ''}`}
+    <Wrapper
+      {...wrapperProps}
+      className={`group relative overflow-hidden rounded-lg border border-line bg-white ${className ?? ''}`}
     >
       {urls.map((u, i) => (
         <img
@@ -92,13 +110,15 @@ export function ExerciseAnimation({ dbId, name, speed = 900, className }: Props)
         </div>
       )}
 
-      <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
-        {playing ? 'Pause' : 'Play'}
-      </span>
+      {interactive && (
+        <span className="absolute bottom-1 right-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white opacity-0 transition-opacity group-hover:opacity-100">
+          {playing ? 'Pause' : 'Play'}
+        </span>
+      )}
 
-      <span className="absolute top-1 left-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">
+      <span className="absolute left-1 top-1 rounded bg-black/65 px-1.5 py-0.5 text-[10px] font-medium text-white">
         {frame === 0 ? 'Start' : 'Finish'}
       </span>
-    </button>
+    </Wrapper>
   )
 }

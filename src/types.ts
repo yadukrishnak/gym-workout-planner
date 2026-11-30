@@ -26,7 +26,6 @@ export interface Muscle {
   name: string
   short: string
   group: MuscleGroupId
-  /** Plain-language note on what this head actually does and why it matters. */
   role: string
 }
 
@@ -36,33 +35,39 @@ export interface MuscleShare {
   share: number
 }
 
-export interface Alternative {
-  name: string
-  /** Equipment in Yadu's gym that performs it. */
-  equipment: string
-  /** Why you'd pick this one instead. */
-  why: string
-  dbId?: string
-}
+/** What you need to perform it. Drives the equipment filter. */
+export type EquipmentType =
+  | 'machine' | 'cable' | 'barbell' | 'dumbbell' | 'smith' | 'bodyweight' | 'other'
+
+/** Movement pattern tag, the convention most training sites use. */
+export type Pattern =
+  | 'horizontal-push' | 'vertical-push' | 'horizontal-pull' | 'vertical-pull'
+  | 'squat' | 'hinge' | 'lunge' | 'isolation' | 'carry' | 'core'
+
+export type Level = 'beginner' | 'intermediate' | 'advanced'
 
 export interface Exercise {
   id: string
   name: string
-  /** The exact machine / kit in the gym. */
+  /** Human-readable equipment, e.g. "Cable station + rope". */
   equipment: string
+  equipmentType: EquipmentType
+  pattern: Pattern
+  level: Level
   /** free-exercise-db id, used for the two animation frames. */
   dbId?: string
-  /** Primary movers, shares should total ~100. */
+  /** Primary movers; shares should total ~100. */
   primary: MuscleShare[]
-  /** Assisting muscles, no share given. */
   secondary: MuscleId[]
-  /** 2-4 setup and execution cues. */
   cues: string[]
-  /** The single most common error on this lift. */
   mistake: string
-  /** Exactly three alternatives. */
-  alternatives: Alternative[]
-  /** Optional coaching note specific to Yadu's plan. */
+  /**
+   * Alternatives, as ids of OTHER exercises in this library. Referencing
+   * rather than inlining is what lets an alternative render the same full
+   * card: animation, muscle breakdown, cues and its own alternatives.
+   */
+  altIds: string[]
+  /** Optional extra coaching note. */
   note?: string
 }
 
@@ -71,9 +76,9 @@ export interface Block {
   sets: number
   repsLow: number
   repsHigh: number
-  /** Rest between sets, human readable. */
   rest: string
-  /** Optional per-day instruction, e.g. "last set as a drop set". */
+  /** Reps are seconds, for planks and carries. */
+  isTime?: boolean
   note?: string
 }
 
@@ -81,21 +86,33 @@ export type DayKind = 'core' | 'addon'
 
 export interface Day {
   id: string
-  /** Short label for the tab, e.g. "Day 1". */
   label: string
   title: string
   subtitle: string
   kind: DayKind
-  /** Suggested weekday. */
   weekday: string
   estMinutes: number
   blocks: Block[]
 }
 
+export type Goal = 'muscle' | 'strength' | 'fat-loss' | 'general'
+
 export interface Program {
   id: string
   name: string
+  /** One line for the dashboard card. */
+  tagline: string
   summary: string
+  daysPerWeek: number
+  level: Level
+  goals: Goal[]
+  /** Typical session length in minutes. */
+  sessionMinutes: number
+  /** Plain-language "who is this for". */
+  bestFor: string
+  /** Honest note on the trade-off this split makes. */
+  tradeOff: string
+  equipment: string
   days: Day[]
 }
 
@@ -104,7 +121,6 @@ export interface SetLog {
   reps: string
 }
 
-/** One exercise's logged sets for one date. */
 export interface ExerciseLog {
   date: string
   sets: SetLog[]
