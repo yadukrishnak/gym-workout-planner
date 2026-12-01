@@ -2,7 +2,9 @@ import { useState } from 'react'
 import { alternativesFor, EXERCISE_BY_ID, youtubeSearch } from '../data/exercises'
 import type { Block, Exercise, LogStore } from '../types'
 import { ExerciseAnimation } from './ExerciseAnimation'
+import { MotionDiagram } from './MotionDiagram'
 import { MuscleEmphasis } from './MuscleEmphasis'
+import { MuscleMap } from './MuscleMap'
 import { SetLogger } from './SetLogger'
 
 interface Props {
@@ -143,6 +145,18 @@ export function ExerciseCard({ index, block, store, onChange, storageOk }: Props
       <div className="p-3 sm:p-4">
         {tab === 'form' && (
           <div className="space-y-3">
+            <div className="flex gap-3">
+              <MotionDiagram
+                exercise={ex}
+                className="h-28 w-24 shrink-0 sm:h-32 sm:w-28"
+              />
+              <p className="flex-1 text-[12px] leading-snug text-slate-500">
+                The diagram shows the <strong className="text-slate-400">path</strong>{' '}
+                of the movement — which joint rotates and how far. The photo
+                above shows the start and finish positions. Together they cover
+                what a single still cannot.
+              </p>
+            </div>
             <ul className="space-y-1.5">
               {ex.cues.map((c, i) => (
                 <li
@@ -171,7 +185,10 @@ export function ExerciseCard({ index, block, store, onChange, storageOk }: Props
         )}
 
         {tab === 'muscles' && (
-          <MuscleEmphasis primary={ex.primary} secondary={ex.secondary} />
+          <div className="space-y-4">
+            <MuscleMap primary={ex.primary} secondary={ex.secondary} />
+            <MuscleEmphasis primary={ex.primary} secondary={ex.secondary} />
+          </div>
         )}
 
         {tab === 'swap' && (

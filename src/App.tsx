@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Dashboard } from './components/Dashboard'
 import { ExerciseLibrary } from './components/ExerciseLibrary'
 import { GuideView } from './components/GuideView'
+import { PersonalGate } from './components/PersonalGate'
 import { ProgramView } from './components/ProgramView'
 import { PROGRAM_BY_ID } from './data/programs'
 import { loadLogs, saveLogs } from './lib/storage'
@@ -12,6 +13,7 @@ type Route =
   | { name: 'program'; id: string }
   | { name: 'library' }
   | { name: 'guide' }
+  | { name: 'personal' }
 
 function parseHash(): Route {
   const h = window.location.hash.replace(/^#\/?/, '')
@@ -22,6 +24,7 @@ function parseHash(): Route {
   }
   if (h === 'library') return { name: 'library' }
   if (h === 'guide') return { name: 'guide' }
+  if (h === 'yadu') return { name: 'personal' }
   return { name: 'home' }
 }
 
@@ -93,6 +96,17 @@ export default function App() {
             >
               Guide
             </NavLink>
+            <button
+              type="button"
+              onClick={() => go('/yadu')}
+              className={`shrink-0 rounded-lg border px-2.5 py-1.5 font-medium transition-colors sm:px-3 ${
+                route.name === 'personal'
+                  ? 'border-accent bg-accent/15 text-accent'
+                  : 'border-line text-slate-400 hover:border-slate-600 hover:text-slate-200'
+              }`}
+            >
+              Login
+            </button>
           </nav>
         </div>
       </header>
@@ -130,6 +144,14 @@ export default function App() {
 
         {route.name === 'library' && <ExerciseLibrary />}
         {route.name === 'guide' && <GuideView />}
+        {route.name === 'personal' && (
+          <PersonalGate
+            store={store}
+            onChange={setStore}
+            storageOk={storageOk}
+            onBack={() => go('/')}
+          />
+        )}
       </main>
 
       {/* ================= footer ================= */}
