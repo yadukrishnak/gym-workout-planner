@@ -1,5 +1,6 @@
 import { lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { confirmPlanNavigation, clearPlanDraftGuard } from '../lib/planDraftGuard'
 import { AdminManagement } from './AdminManagement'
 import { PageTitle } from './TrainingWorkspace'
 
@@ -60,16 +61,48 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
   }
 
   async function signOut() {
+    if (!confirmPlanNavigation()) return
     setBusy(true)
     setMessage('')
     try {
       await request({ action: 'logout' })
+      clearPlanDraftGuard()
       window.location.hash = loginPath.slice(1)
     } catch {
       setMessage('Sign-out failed. Please try again.')
     } finally {
       setBusy(false)
     }
+  }
+
+  if (dashboard && user && user.role !== 'admin') {
+    const trainer = user.role === 'trainer'
+    const links = trainer
+      ? [['Customers', 'trainer-customers'], ['Workout plans', 'trainer-plans'], ['Reports', 'trainer-reports']]
+      : [['Schedule', 'customer-schedule'], ['Progress', 'customer-progress']]
+    return <div className="role-workspace">
+      <header className="role-masthead">
+        <div>
+          <h1>{workspace[user.role]}</h1>
+          <p>{user.email}</p>
+        </div>
+        <button type="button" className="role-signout" onClick={signOut} disabled={busy}>Sign out</button>
+      </header>
+      {message && <p role="alert" className="pilot-alert">{message}</p>}
+      <nav aria-label="Dashboard sections" className="role-jump">
+        {links.map(([label, target]) => <button type="button" key={target} onClick={() => {
+          const section = document.getElementById(target)
+          section?.scrollIntoView()
+          if (section) {
+            section.tabIndex = -1
+            section.focus({ preventScroll: true })
+          }
+        }}>{label}</button>)}
+      </nav>
+      <Suspense fallback={<p role="status">Loading dashboard…</p>}>
+        {trainer ? <TrainerWorkspace/> : <CustomerWorkoutDashboard/>}
+      </Suspense>
+    </div>
   }
 
   return <div className={dashboard && user ? 'admin-workspace' : 'pilot-access'}>
@@ -81,7 +114,6 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
         <small>{roles[user.role]}</small>
         <h2>{user.email}</h2>
         <p>{scope[user.role]}</p>
-        {user.role === 'customer' && <p><a href="#/plans">View personal programmes →</a></p>}
         <button className="action" onClick={signOut} disabled={busy}>Sign out</button>
       </> : busy ? <p role="status">Checking access…</p> : <a href={loginPath}>Go to {loginTitle}</a> :
         <form className="pilot-form" onSubmit={signIn}>
@@ -92,9 +124,5 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
         </form>}
     </section>
     {dashboard && user?.role === 'admin' && <AdminManagement/>}
-    <Suspense fallback={<p role="status">Loading workout workspace…</p>}>
-      {dashboard && user?.role === 'trainer' && <TrainerWorkspace/>}
-      {dashboard && user?.role === 'customer' && <CustomerWorkoutDashboard/>}
-    </Suspense>
   </div>
 }

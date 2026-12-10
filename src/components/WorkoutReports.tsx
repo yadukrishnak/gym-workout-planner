@@ -3,10 +3,10 @@ import { workoutReport } from '../lib/workoutReports'
 import type { WorkoutWorkspace } from '../data/assignedWorkouts'
 import { exerciseName } from './AssignedPlanEditor'
 
-export function WorkoutReports({ data, customer }: {data:WorkoutWorkspace;customer?:string}) {
+export function WorkoutReports({ data, customer, sectionId }: {data:WorkoutWorkspace;customer?:string;sectionId?:string}) {
   const [period,setPeriod]=useState<'week'|'month'>('week')
   const report=workoutReport(data,period,customer)
-  return <section className="sheet">
+  return <section id={sectionId} className="sheet dashboard-section">
     <div className="section-head"><h2>Workout progress</h2><label>Reporting period <select value={period} onChange={e=>setPeriod(e.target.value as 'week'|'month')}>
       <option value="week">This week</option><option value="month">This month</option></select></label></div>
     <p>{report.start} to {report.end}</p>

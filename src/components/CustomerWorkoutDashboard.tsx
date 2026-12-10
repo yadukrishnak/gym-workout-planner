@@ -26,14 +26,15 @@ export function CustomerWorkoutDashboard() {
   const day=snapshot?.program.days.find(day=>day.weekday===dayName(date))
   const upcoming=data.programmes.filter(plan=>!plan.endDate||plan.endDate>=today)
   return <div className="admin-management">
-    <section className="sheet">
+    <section className="sheet dashboard-plan">
       <h2>Welcome{data.members[0]?.name?', '+data.members[0].name:''}</h2>
       <p>Trainer: {data.trainer?.name||data.trainer?.email||'Awaiting assignment'}</p>
-      <h3>Current workout plan</h3>
+      <h3>Your workout plan</h3>
       {upcoming.length ? <ul>{upcoming.map(plan=><li key={plan.planId}><a href={'#/plans/'+plan.planId}>{plan.program.name}</a>
         {plan.startDate&&plan.startDate>today?' · Starts '+plan.startDate:''}</li>)}</ul>:<p>No active workout plan has been assigned.</p>}
+      <a className="role-link" href="#/plans">All assigned programmes</a>
     </section>
-    <section className="sheet">
+    <section id="customer-schedule" className="sheet dashboard-section">
       <div className="section-head"><h2>Weekly schedule</h2><div className="assigned-actions">
         <button type="button" onClick={()=>setDate(shiftDate(date,-7))}>Previous week</button>
         <button type="button" onClick={()=>setDate(today)}>Today</button>
@@ -43,14 +44,14 @@ export function CustomerWorkoutDashboard() {
         const existing=data.sessions.find(log=>log.date===iso)
         const scheduled=scheduledVersion(data.versions,iso)
         const name=scheduled?.program.days.find(item=>item.weekday===dayName(iso))?.title
-        return <button type="button" aria-pressed={iso===date} key={iso} onClick={()=>setDate(iso)}>
+        return <button type="button" aria-label={dayName(iso)+' '+iso+' '+(existing?.complete?'Completed':existing?.title||name||'Rest')} aria-pressed={iso===date} key={iso} onClick={()=>setDate(iso)}>
           {dayName(iso).slice(0,3)} {iso.slice(8)}<small>{existing?.complete?'Completed':existing?.title||name||'Rest'}</small></button>
       })}</div>
       <h3>{date===today?"Today's workout":dayName(date)+' · '+date}</h3>
       {snapshot&&day?<WorkoutRecorder key={date+snapshot._id+(record?.updatedAt??'')} snapshot={snapshot} day={day}
         date={date} today={today} record={record} onSaved={reload}/>:<p>No workout is scheduled for this day.</p>}
     </section>
-    <WorkoutReports data={data} customer={data.members[0]?.email}/>
+    <WorkoutReports data={data} customer={data.members[0]?.email} sectionId="customer-progress"/>
   </div>
 }
 

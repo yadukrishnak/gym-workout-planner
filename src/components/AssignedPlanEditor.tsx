@@ -1,8 +1,9 @@
-import { useState } from 'react'
+import { useRef, useState } from 'react'
 import { EXERCISES, EXERCISE_BY_ID } from '../data/exercises'
 import { PROGRAMS } from '../data/programs'
 import { MUSCLE_BY_ID } from '../data/muscles'
 import { startingBlock } from '../data/exercisePlanning'
+import { confirmPlanNavigation, clearPlanDraftGuard, usePlanDraftGuard } from '../lib/planDraftGuard'
 import { localDate, weekdays } from '../lib/planner'
 import { workoutRequest } from '../data/assignedWorkouts'
 import type { AssignedPlan, CustomExercise } from '../data/assignedWorkouts'
@@ -57,6 +58,10 @@ export function AssignedPlanEditor({ customer, existing, custom, onSaved, onClos
   const [preview, setPreview] = useState('')
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
+  const draft = JSON.stringify({ name, summary, objective, level, startDate, endDate, days })
+  const savedDraft = useRef(draft)
+  const dirty = draft !== savedDraft.current
+  usePlanDraftGuard(dirty)
   const selectedTemplate = PROGRAMS.find(program => program.id === template)
   const day = days.find(value => value.weekday === selected)
   const choices = [...EXERCISES, ...custom].filter(ex => ex.name.toLowerCase().includes(query.trim().toLowerCase()) &&
@@ -82,6 +87,8 @@ export function AssignedPlanEditor({ customer, existing, custom, onSaved, onClos
       const result = await workoutRequest<{ planId: string }>({ action: 'save-plan', customerEmail: customer,
         planId: existing?.planId, revision: existing?.revision ?? 0, today: localDate(new Date()),
         programme: { name, summary, objective, level, startDate, endDate, days } })
+      savedDraft.current = draft
+      clearPlanDraftGuard()
       await onSaved(result.planId)
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'Could not save this plan.')
@@ -91,7 +98,11 @@ export function AssignedPlanEditor({ customer, existing, custom, onSaved, onClos
   }
 
   return <form className="planner-form assigned-editor" onSubmit={event => { event.preventDefault(); void save() }}>
-    <h3>{existing ? 'Edit workout plan' : 'Create workout plan'}</h3><p>{customer}</p>
+    <fieldset className="plan-editor-fields" disabled={busy} aria-label="Workout plan fields">
+    <header className="plan-editor-header">
+      <div><h3>{existing ? 'Edit workout plan' : 'Create workout plan'}</h3><p>{customer}</p></div>
+      {dirty && <span className="plan-draft-state" role="status">Unsaved changes</span>}
+    </header>
     {!existing && <section className="sheet">
       <label>Existing template<select value={template} onChange={e => setTemplate(e.target.value)}>
         <option value="">Build from scratch</option>{PROGRAMS.map(p => <option value={p.id} key={p.id}>{p.name}</option>)}
@@ -127,8 +138,8 @@ export function AssignedPlanEditor({ customer, existing, custom, onSaved, onClos
       {day.blocks.map((block, i) => <section className="block-editor" key={i}>
         <div className="section-head"><strong>{i+1}. {exerciseName(block.exerciseId, custom)}</strong>
           <div className="assigned-actions">
-            <button type="button" disabled={!i} onClick={() => reorder(i,-1)} aria-label={'Move exercise '+(i+1)+' up'}>↑</button>
-            <button type="button" disabled={i===day.blocks.length-1} onClick={() => reorder(i,1)} aria-label={'Move exercise '+(i+1)+' down'}>↓</button>
+            <button type="button" disabled={!i} onClick={() => reorder(i,-1)} aria-label={'Move exercise '+(i+1)+' up'}>Move up</button>
+            <button type="button" disabled={i===day.blocks.length-1} onClick={() => reorder(i,1)} aria-label={'Move exercise '+(i+1)+' down'}>Move down</button>
             <button type="button" onClick={() => changeDay({ ...day, blocks: day.blocks.filter((_, index) => i !== index) })}>Remove</button>
           </div></div>
         <div className="dose-fields">
@@ -163,6 +174,7 @@ export function AssignedPlanEditor({ customer, existing, custom, onSaved, onClos
     </>}
     {error && <p role="alert">{error}</p>}
     <div className="assigned-actions"><button type="submit" className="action" disabled={busy}>{existing?.status === 'published' ? 'Save new assigned version' : 'Save programme'}</button>
-      <button type="button" className="alternative" onClick={onClose} disabled={busy}>Close editor</button></div>
+      <button type="button" className="alternative" onClick={() => { if (confirmPlanNavigation()) onClose() }} disabled={busy}>Close editor</button></div>
+    </fieldset>
   </form>
 }

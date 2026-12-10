@@ -1,9 +1,10 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { Dashboard } from './components/Dashboard'
 import { ExerciseLibrary, ExerciseDetails } from './components/ExerciseLibrary'
 import { GuideView } from './components/GuideView'
 import { AcceptInvitation, InvitationAccepted } from './components/AcceptInvitation'
 import { PilotAccess } from './components/PilotAccess'
+import { confirmPlanNavigation } from './lib/planDraftGuard'
 import { PrivatePlans } from './components/PrivatePlans'
 import { ProgramView } from './components/ProgramView'
 import { Overview, Calendar, Settings } from './components/TrainingWorkspace'
@@ -30,12 +31,24 @@ function currentPath() { return window.location.hash.replace(/^#\/?/,'') }
 
 export default function App() {
   const [path,setPath] = useState(currentPath)
+  const currentRoute = useRef(path)
   const [menu,setMenu] = useState(false)
   const [prefs,setPrefs] = useState(readPreferences)
   const [store,setStore] = useState(loadLogs)
   const [storageOk,setStorageOk] = useState(true)
   useEffect(()=>{
-    const change = ()=>{setPath(currentPath());setMenu(false);window.scrollTo(0,0)}
+    const change = () => {
+      const next = currentPath()
+      if (next === currentRoute.current) return
+      if (!confirmPlanNavigation()) {
+        window.history.replaceState(window.history.state, '', '#/' + currentRoute.current)
+        return
+      }
+      currentRoute.current = next
+      setPath(next)
+      setMenu(false)
+      window.scrollTo(0, 0)
+    }
     window.addEventListener('hashchange',change)
     return ()=>window.removeEventListener('hashchange',change)
   },[])

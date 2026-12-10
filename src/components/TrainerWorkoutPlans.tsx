@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { confirmPlanNavigation } from '../lib/planDraftGuard'
 import { localDate } from '../lib/planner'
 import { workoutRequest } from '../data/assignedWorkouts'
 import type { WorkoutWorkspace, AssignedPlan } from '../data/assignedWorkouts'
@@ -8,7 +9,7 @@ import { WorkoutReports } from './WorkoutReports'
 import { dose } from '../data/exercisePlanning'
 
 const statusLabel = { draft: 'Draft', published: 'Assigned', paused: 'Paused', inactive: 'Inactive' }
-export function TrainerWorkoutPlans({ profile }: { profile: string }) {
+export function TrainerWorkoutPlans({ profile, rosterRevision }: { profile: string; rosterRevision: number }) {
   const [data,setData]=useState<WorkoutWorkspace>()
   const [selected,setSelected]=useState('')
   const [editor,setEditor]=useState<AssignedPlan|'new'|null>(null)
@@ -22,9 +23,10 @@ export function TrainerWorkoutPlans({ profile }: { profile: string }) {
     let active=true
     workoutRequest<WorkoutWorkspace>().then(result=>{if(active)setData(result)}).catch(reason=>{if(active)setError(reason.message)})
     return ()=>{active=false}
-  },[])
+  },[rosterRevision])
   async function reload(){setData(await workoutRequest<WorkoutWorkspace>())}
   async function status(plan:AssignedPlan,next:string){
+    if(!confirmPlanNavigation())return
     if(next==='published' && plans.some(item=>item.status==='published'&&item.planId!==plan.planId)
       && !window.confirm('Assign this programme and pause the customer’s current plan?'))return
     setMessage('');setError('');setBusy(true)
@@ -32,6 +34,7 @@ export function TrainerWorkoutPlans({ profile }: { profile: string }) {
       await workoutRequest({action:'plan-status',customerEmail:plan.customerEmail,planId:plan.planId,revision:plan.revision??0,
         status:next,today:localDate(new Date())})
       await reload()
+      setEditor(null)
       setMessage(next==='published'?'Programme assigned. The customer can open it now.':'Programme status updated.')
     }catch(reason){setError(reason instanceof Error?reason.message:'Could not update this plan.')}
     finally{setBusy(false)}
@@ -65,14 +68,14 @@ export function TrainerWorkoutPlans({ profile }: { profile: string }) {
       {data.members.some(x=>x.createdAt)?<ul>{data.members.filter(x=>x.createdAt).sort((a,b)=>String(b.createdAt).localeCompare(String(a.createdAt))).slice(0,5)
         .map(item=><li key={item.email}>{item.name||item.email} · {item.createdAt?.slice(0,10)}</li>)}</ul>:<p>No recent customer registrations recorded.</p>}
     </section>
-    <section className="sheet">
+    <section id="trainer-plans" className="sheet dashboard-section">
       <h2>Workout Plans</h2>
-      {!profile&&<label className="admin-field">Customer<select value={selected} onChange={e=>{setSelected(e.target.value);setEditor(null)}}>
+      {!profile&&<label className="admin-field">Customer<select value={selected} onChange={e=>{if(confirmPlanNavigation()){setSelected(e.target.value);setEditor(null)}}}>
         <option value="">Choose an assigned customer</option>{data.members.map(item=><option key={item.email} value={item.email}>{item.name||item.email}</option>)}
       </select></label>}
       {customer&&<>
         <p>{customer}</p>
-        <button type="button" className="action" onClick={()=>setEditor('new')}>Create workout plan</button>
+        <button type="button" className="action" onClick={()=>{if(editor!=='new'&&confirmPlanNavigation())setEditor('new')}}>Create workout plan</button>
         {plans.length===0&&<p>No plans for this customer yet.</p>}
         <ul className="admin-records">{plans.map(plan=><li key={plan.planId}>
           <div><strong>{plan.program.name}</strong><p>{statusLabel[plan.status]}{plan.revision?' · Revision '+plan.revision:''}</p>
@@ -85,7 +88,7 @@ export function TrainerWorkoutPlans({ profile }: { profile: string }) {
             </details>
           </div>
           <div className="assigned-actions">
-            <button type="button" onClick={()=>setEditor(plan)} disabled={busy}>Edit</button>
+            <button type="button" onClick={()=>{if((!editor||editor==='new'||editor.planId!==plan.planId)&&confirmPlanNavigation())setEditor(plan)}} disabled={busy}>Edit</button>
             {plan.startDate&&plan.status!=='published'&&<button className="action" type="button" disabled={busy} onClick={()=>void status(plan,'published')}>Assign to customer</button>}
             {plan.startDate&&plan.status==='published'&&<button type="button" disabled={busy} onClick={()=>void status(plan,'paused')}>Pause</button>}
             {plan.startDate&&plan.status!=='inactive'&&<button type="button" disabled={busy} onClick={()=>void status(plan,'inactive')}>Deactivate</button>}
@@ -97,7 +100,7 @@ export function TrainerWorkoutPlans({ profile }: { profile: string }) {
       </>}
       {message&&<p role="status">{message}</p>}{error&&<p role="alert">{error}</p>}
     </section>
-    <WorkoutReports data={data} customer={customer||undefined}/>
+    <WorkoutReports data={data} customer={customer||undefined} sectionId="trainer-reports"/>
     <section className="sheet">
       <h2>Custom exercises</h2>
       <ul>{data.customExercises.map(ex=><li key={ex.id}>{ex.name} · {ex.group}</li>)}</ul>

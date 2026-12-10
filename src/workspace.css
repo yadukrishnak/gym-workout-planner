@@ -87,3 +87,59 @@ body{background:#101210;color:#f4f5ef;font-family:Inter,"Segoe UI",Arial,sans-se
 .planner-form textarea{border:1px solid #65725d;border-radius:6px;background:#151a15;color:#f4f7ef;padding:8px;min-height:72px}
 .assigned-editor{margin-top:16px}.assigned-editor .block-editor{display:grid;gap:9px}
 @media(max-width:700px){.assigned-preview{grid-template-columns:1fr}.routine-week button{min-width:0;overflow-wrap:anywhere}}
+
+/* Trainer and customer workspaces */
+.role-workspace{--work-surface:#1b211b;--work-border:#465144;--work-text:#ecf3e8;--work-muted:#b8c5b1;--work-accent:#c5e6a1;color:var(--work-text);max-width:1050px;min-width:0}
+.role-masthead{display:flex;align-items:flex-start;justify-content:space-between;gap:14px 24px;padding:clamp(18px,3vw,32px) 0 20px;border-bottom:1px solid var(--work-border)}
+.role-masthead>div{min-width:0}
+.role-masthead h1{font-size:clamp(1.9rem,5vw,3.35rem);font-weight:680;line-height:1.05;letter-spacing:-.035em;text-wrap:balance;margin:0}
+.role-masthead p{margin:8px 0 0;color:var(--work-muted);overflow-wrap:anywhere}
+.role-signout,.role-jump button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;padding:8px 13px;border:1px solid var(--work-border);border-radius:8px;font-weight:650;white-space:nowrap}
+.role-jump{display:flex;gap:8px;flex-wrap:wrap;margin:16px 0 20px}
+.role-jump button{background:var(--work-surface)}
+.role-jump button:hover,.role-signout:hover,.role-workspace .assigned-actions button:not(.action):hover{border-color:var(--work-accent);color:var(--work-accent)}
+.role-workspace .admin-management{gap:24px;margin-top:0}
+.role-workspace .sheet{background:var(--work-surface);border:1px solid var(--work-border);border-radius:14px;padding:clamp(14px,2.4vw,24px);min-width:0}
+.role-workspace .sheet h2{font-size:clamp(1.22rem,2.6vw,1.52rem);font-weight:670;line-height:1.2;margin:0 0 10px;text-wrap:balance}
+.role-workspace .sheet h3,.role-workspace .sheet h4{line-height:1.3;margin:14px 0 6px;font-weight:650}
+.role-workspace .sheet p,.role-workspace .sheet time{color:var(--work-muted);overflow-wrap:anywhere}
+.role-workspace .dashboard-section{scroll-margin-top:24px}
+.role-workspace .dashboard-plan{background:#283626;border-color:#53664c}
+.role-workspace .dashboard-plan li{margin:6px 0;overflow-wrap:anywhere}
+.role-workspace .dashboard-plan li a{color:var(--work-accent);font-weight:650}
+.role-workspace .role-link{display:inline-flex;min-height:44px;align-items:center;text-decoration:underline;text-underline-offset:3px}
+.role-workspace :is(button,a,input,select,textarea,summary):focus-visible{outline:2px solid var(--work-accent);outline-offset:3px}
+.role-workspace :is(button,.alternative,.action,summary){touch-action:manipulation}
+.role-workspace button:disabled{opacity:.52;cursor:not-allowed}
+.role-workspace .admin-account-list button{min-height:52px;align-items:center;background:#202920}
+.role-workspace .workout-metrics{font-variant-numeric:tabular-nums;gap:0;border-block:1px solid var(--work-border);margin:16px 0}
+.role-workspace .workout-metrics div{background:transparent;border-radius:0;padding:12px 10px;border-inline-end:1px solid var(--work-border)}
+.role-workspace .workout-metrics div:last-child{border-inline-end:0}
+.role-workspace .workout-metrics dd{font-size:1.34rem;line-height:1.1}
+.role-workspace .routine-week{grid-template-columns:repeat(7,minmax(0,1fr));gap:8px;margin:12px 0}
+.role-workspace .routine-week button{min-height:60px;padding:8px 5px;background:#202920;border-radius:8px;overflow-wrap:anywhere}
+.role-workspace .routine-week button[aria-pressed=true]{background:#344b2c;color:var(--work-accent);border-color:var(--work-accent)}
+.role-workspace .routine-week small{line-height:1.25;margin-top:4px;color:var(--work-muted)}
+.role-workspace .assigned-actions button,.role-workspace .alternative,.role-workspace .action,.role-workspace summary{min-height:44px}
+.role-workspace .assigned-actions button:not(.action){padding:8px 10px}
+.role-workspace summary{padding:11px 0;cursor:pointer}
+.role-workspace .switch{min-height:44px}
+.role-workspace :is(input:not([type=checkbox]),select){min-height:44px;min-width:0}
+.role-workspace .field-grid>*{min-width:0}
+.role-workspace .assigned-preview{overflow-wrap:anywhere}
+.role-workspace .plan-editor-fields{display:grid;min-width:0;gap:18px;border:0;padding:0;margin:0}
+.role-workspace .plan-editor-header{display:flex;justify-content:space-between;align-items:flex-start;flex-wrap:wrap;gap:10px;border-top:1px solid var(--work-border);padding-top:16px;overflow-wrap:anywhere}
+.role-workspace .plan-editor-header h3{margin:0 0 4px}
+.plan-draft-state{display:inline-flex;align-items:center;min-height:32px;padding:4px 10px;border-radius:6px;border:1px solid #826e46;color:#f2ce8c;background:#332c20;font-size:.82rem}
+@media(max-width:620px){
+  .role-masthead{align-items:flex-start}
+  .role-masthead h1{font-size:clamp(1.65rem,7.5vw,2.35rem)}
+  .role-workspace .admin-management{gap:16px}
+  .role-workspace .routine-week{grid-template-columns:repeat(4,minmax(0,1fr));gap:6px}
+  .role-workspace .routine-week button{min-height:58px}
+  .role-workspace .workout-metrics{grid-template-columns:repeat(2,minmax(0,1fr))}
+  .role-workspace .workout-metrics div{border-bottom:1px solid var(--work-border)}
+  .role-workspace .workout-metrics div:nth-child(even){border-inline-end:0}
+  .role-workspace :is(input:not([type=checkbox]),select,textarea){font-size:16px}
+  .role-workspace .sheet .section-head{align-items:flex-start;gap:8px;flex-wrap:wrap}
+}

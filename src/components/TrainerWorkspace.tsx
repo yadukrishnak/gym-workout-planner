@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { confirmPlanNavigation } from '../lib/planDraftGuard'
 import { TrainerWorkoutPlans } from './TrainerWorkoutPlans'
 
 type Customer = {
@@ -87,7 +88,7 @@ export function TrainerWorkspace() {
       <button type="button" className="alternative" onClick={() => setInvitation('')}>Hide link</button>
     </section>}
     {customers ? <>
-      <section className="sheet">
+      <section id="trainer-customers" className="sheet dashboard-section">
         <h2>My customers</h2>
         {customers.length ? <>
           <label className="admin-field">Search customers<input type="search" value={query} onChange={event => setQuery(event.target.value)}/></label>
@@ -95,7 +96,7 @@ export function TrainerWorkspace() {
             <option value="all">All statuses</option><option value="active">Active</option><option value="inactive">Inactive</option><option value="pending">Invitation pending</option>
           </select></label>
           <ul className="admin-account-list">{visible?.map(item => <li key={item.email}>
-            <button type="button" aria-pressed={item.email === selected} onClick={() => setSelected(item.email)}>
+            <button type="button" aria-pressed={item.email === selected} onClick={() => { if (item.email !== selected && confirmPlanNavigation()) setSelected(item.email) }}>
               <strong>{item.name || item.email}</strong>
               {item.name && <span>{item.email}</span>}
               <span>{item.pending ? 'Invitation pending' : item.active ? 'Active' : 'Inactive'}</span>
@@ -135,7 +136,7 @@ export function TrainerWorkspace() {
           <button className="action" disabled={busy}>Create invitation</button>
         </form>
       </section>
-      <TrainerWorkoutPlans key={selected+':'+revision} profile={selected}/>
+      <TrainerWorkoutPlans key={selected} profile={selected} rosterRevision={revision}/>
     </> : !error && <p role="status">Loading customers…</p>}
   </div>
 }
