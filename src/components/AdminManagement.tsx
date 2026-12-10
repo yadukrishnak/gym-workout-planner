@@ -66,6 +66,7 @@ export function AdminManagement() {
   }
 
   const account = data?.accounts.find(item => item.email === selected)
+  const customerEmails = new Set(data?.accounts.filter(item => item.role === 'customer').map(item => item.email))
   const trainers = data?.accounts.filter(item => item.role === 'trainer' && item.active) ?? []
   const matches = data?.accounts.filter(item =>
     (item.email + ' ' + (item.name ?? '') + ' ' + item.role).toLowerCase().includes(search.trim().toLowerCase()))
@@ -142,10 +143,10 @@ export function AdminManagement() {
         {data.programmes.length === 0 && <p>No customer programmes yet.</p>}
         <ul className="admin-records">{data.programmes.map(plan => <li key={plan.customerEmail + ':' + plan.planId}>
           <div><strong>{plan.program.name}</strong><p>{plan.customerEmail} · {plan.status === 'published' ? 'Published' : 'Draft'}</p></div>
-          <button type="button" className="alternative" disabled={busy} onClick={() => void change({
+          {customerEmails.has(plan.customerEmail) ? <button type="button" className="alternative" disabled={busy} onClick={() => void change({
             action: 'set-plan-status', email: plan.customerEmail, planId: plan.planId,
             status: plan.status === 'published' ? 'draft' : 'published',
-          }, 'Programme visibility saved.')}>{plan.status === 'published' ? 'Unpublish' : 'Publish'}</button>
+          }, 'Programme visibility saved.')}>{plan.status === 'published' ? 'Unpublish' : 'Publish'}</button> : <span>Customer account unavailable</span>}
         </li>)}</ul>
       </section>
       <section className="sheet">

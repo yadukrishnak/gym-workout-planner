@@ -4,7 +4,6 @@ import { PageTitle } from './TrainingWorkspace'
 
 export function AcceptInvitation({ token }: { token: string }) {
   const [busy, setBusy] = useState(false)
-  const [accepted, setAccepted] = useState(false)
   const [error, setError] = useState('')
 
   async function submit(event: FormEvent<HTMLFormElement>) {
@@ -24,8 +23,7 @@ export function AcceptInvitation({ token }: { token: string }) {
       })
       const result = await response.json()
       if (!response.ok) throw new Error(result.error)
-      history.replaceState(null, '', '#/accepted-invite')
-      setAccepted(true)
+      window.location.replace('#/accepted-invite')
     } catch (reason) {
       setError(reason instanceof Error ? reason.message : 'The invitation could not be accepted.')
     } finally {
@@ -37,13 +35,20 @@ export function AcceptInvitation({ token }: { token: string }) {
     <PageTitle title="Accept invitation" subtitle="Set the password for your Formline account."/>
     <section className="sheet">
       {error && <p role="alert" className="pilot-alert">{error}</p>}
-      {accepted ? <><p role="status">Your account is ready.</p>
-        <p><a href="#/admin-login">Trainer Login</a> · <a href="#/customer-login">User Login</a></p></> :
-        <form className="pilot-form" onSubmit={submit}>
-          <label>New password<input name="password" autoComplete="new-password" type="password" minLength={14} maxLength={128} required/></label>
-          <label>Confirm password<input name="confirm" autoComplete="new-password" type="password" minLength={14} maxLength={128} required/></label>
-          <button className="action" disabled={busy}>{busy ? 'Activating…' : 'Activate account'}</button>
-        </form>}
+      <form className="pilot-form" onSubmit={submit}>
+        <label>New password<input name="password" autoComplete="new-password" type="password" minLength={14} maxLength={128} required/></label>
+        <label>Confirm password<input name="confirm" autoComplete="new-password" type="password" minLength={14} maxLength={128} required/></label>
+        <button className="action" disabled={busy}>{busy ? 'Activating…' : 'Activate account'}</button>
+      </form>
+    </section>
+  </div>
+}
+
+export function InvitationAccepted() {
+  return <div className="pilot-access">
+    <PageTitle title="Sign in to Formline" subtitle="Choose the login page for your account."/>
+    <section className="sheet">
+      <p><a href="#/admin-login">Trainer Login</a> · <a href="#/customer-login">User Login</a></p>
     </section>
   </div>
 }
