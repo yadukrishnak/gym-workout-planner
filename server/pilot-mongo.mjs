@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb'
+import { createTrainerStore } from './pilot-trainer-store.mjs'
 import { createManagementStore } from './pilot-management.mjs'
 
 let connection
@@ -26,6 +27,7 @@ export async function getPilotStore() {
   const published = customerEmail => ({ customerEmail, status: 'published' })
   return {
     ...createManagementStore(db),
+    ...createTrainerStore(db),
     listAssignedPlans: customerEmail => plans.find(published(customerEmail), {
       projection: { _id: 0, planId: 1, 'program.name': 1, 'program.tagline': 1 },
     }).sort({ planId: 1 }).toArray(),

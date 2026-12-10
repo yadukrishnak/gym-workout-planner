@@ -1,6 +1,7 @@
 import { createServer } from 'vite'
 import { createAuthHandler, hashPassword } from '../server/pilot-auth.mjs'
 import { createAdminHandler, ManagementError } from '../server/pilot-admin.mjs'
+import { createTrainerHandler } from '../server/pilot-trainer.mjs'
 import { createPlansHandler } from '../server/pilot-plans.mjs'
 import { pilotDemoPlans } from './pilot-demo-plans.mjs'
 import { getPilotStore } from '../server/pilot-mongo.mjs'
@@ -20,6 +21,8 @@ for (const role of roles) {
 
 const matchingPlans = email => pilotDemoPlans.filter(plan => plan.customerEmail === email && plan.status === 'published')
 const fixtures = {
+  listTrainerCustomers: () => [],
+  applyTrainerChange: () => { throw new ManagementError(503, 'Connect the local preview to staging Atlas to save changes.') },
   getAdminOverview: () => ({
     accounts: Array.from(users.values(), ({ email, role, active }) => ({ email, role, active })),
     programmes: pilotDemoPlans.map(({ planId, customerEmail, status, program }) => ({
@@ -54,6 +57,7 @@ const fixtures = {
 const getStore = process.env.MONGODB_URI ? getPilotStore : async () => fixtures
 const handler = createAuthHandler(getStore, { origins: [origin], secure: false })
 const plans = createPlansHandler(getStore)
+const trainer = createTrainerHandler(getStore, { origins: [origin] })
 const admin = createAdminHandler(getStore, { origins: [origin] })
 const server = await createServer({
   server: { host: '127.0.0.1', port, strictPort: true },
@@ -64,6 +68,7 @@ const server = await createServer({
         const route = new URL(req.url, origin).pathname
         if (route === '/api/auth') return void handler(req, res)
         if (route === '/api/plans') return void plans(req, res)
+        if (route === '/api/trainer') return void trainer(req, res)
         if (route === '/api/admin') return void admin(req, res)
         next()
       })

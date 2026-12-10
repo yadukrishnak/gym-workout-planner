@@ -1,15 +1,16 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { TrainerWorkspace } from './TrainerWorkspace'
 import { AdminManagement } from './AdminManagement'
 import { PageTitle } from './TrainingWorkspace'
 
 type Area = 'admin' | 'customer'
 type User = { email: string; role: 'admin' | 'trainer' | 'customer' }
 const workspace = { admin: 'Super Admin Dashboard', trainer: 'Trainer Dashboard', customer: 'Customer Dashboard' }
-const roles = { admin: 'Super Admin', trainer: 'Gym Trainer', customer: 'Customer' }
+const roles = { admin: 'Super Admin', trainer: 'Independent Trainer', customer: 'Customer' }
 const scope = {
   admin: 'Manage accounts, trainer assignments and programme visibility.',
-  trainer: 'Trainer access. Assigned customers and their plans will appear here when those features are available.',
+  trainer: 'Manage the customers assigned to your workspace.',
   customer: 'View the programmes assigned to your account.',
 }
 
@@ -69,9 +70,9 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
     }
   }
 
-  return <div className={user?.role === 'admin' && dashboard ? 'admin-workspace' : 'pilot-access'}>
+  return <div className={dashboard && (user?.role === 'admin' || user?.role === 'trainer') ? 'admin-workspace' : 'pilot-access'}>
     <PageTitle title={dashboard ? (user ? workspace[user.role] : 'Workspace access') : loginTitle}
-      subtitle={dashboard ? '' : area === 'admin' ? 'For administrators and gym trainers.' : 'For registered customers.'}/>
+      subtitle={dashboard ? '' : area === 'admin' ? 'For administrators and independent trainers.' : 'For registered customers.'}/>
     <section className="sheet">
       {message && <p role="alert" className="pilot-alert">{message}</p>}
       {dashboard ? user ? <>
@@ -89,5 +90,6 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
         </form>}
     </section>
     {dashboard && user?.role === 'admin' && <AdminManagement/>}
+    {dashboard && user?.role === 'trainer' && <TrainerWorkspace/>}
   </div>
 }

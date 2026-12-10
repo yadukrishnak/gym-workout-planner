@@ -1,5 +1,13 @@
 # Phase 2 — Pilot staging setup
 
+## Formline Global progress
+
+- Staging has shared authentication, separate role entry points, the public workout and exercise catalog, and private published plans readable only by their assigned customer.
+- The Super Admin workspace manages invitations, account status, assignments, programme visibility, and audit history. Trainers use a separate workspace to invite and update their own customers and view published programme summaries.
+- Trainer ownership is derived from the signed-in account. MongoDB filters by the customer's current trainer and records changes in the same transaction as the audit event. A Super Admin reassignment changes access without requiring a new trainer login.
+- The existing routine builder and tracking are browser-local. Server-side plan authoring, trainer custom exercises and alternatives, customer session logging, and reports remain separate milestones. Public catalog editing and platform analytics also remain open.
+- Formline Global evolves in this repository and Atlas project. Formline Gym is a separate product.
+
 ## Review locally
 
 Run `npm ci` and `node scripts/pilot-local.mjs` from the project directory. The local server listens at `127.0.0.1:4197`. Without a MongoDB URI, it supplies three loopback-only demo accounts. Their shared demo password is `Formline-Demo-Local-26!`. Restarting clears their sessions.

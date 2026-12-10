@@ -10,7 +10,13 @@ export class ManagementError extends Error {
 
 const accountRoles = ['customer', 'trainer']
 const validPlanId = /^[a-z0-9-]{1,80}$/
-const isName = value => typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 100
+export const isDisplayName = value => typeof value === 'string' && value.trim().length > 0 && value.trim().length <= 100
+
+export function createInvitation() {
+  const invitation = randomBytes(32).toString('hex')
+  return { invitation, invitationHash: digest(invitation),
+    invitationExpiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000) }
+}
 
 export function createAdminHandler(getStore, { origins }) {
   return async (req, res) => {
@@ -41,15 +47,16 @@ export function createAdminHandler(getStore, { origins }) {
       let change
       let invitation
       if (action === 'invite' || action === 'renew-invite') {
-        if (action === 'invite' && (!accountRoles.includes(body.role) || !isName(body.name))) {
+        if (action === 'invite' && (!accountRoles.includes(body.role) || !isDisplayName(body.name))) {
           return send(400, { error: 'Enter a display name and choose Trainer or Customer.' })
         }
-        invitation = randomBytes(32).toString('hex')
+        const credentials = createInvitation()
+        invitation = credentials.invitation
         change = {
           action, email, role: body.role, name: typeof body.name === 'string' ? body.name.trim() : undefined,
-          invitationHash: digest(invitation), invitationExpiresAt: new Date(Date.now() + 48 * 60 * 60 * 1000),
+          invitationHash: credentials.invitationHash, invitationExpiresAt: credentials.invitationExpiresAt,
         }
-      } else if (action === 'rename' && isName(body.name)) {
+      } else if (action === 'rename' && isDisplayName(body.name)) {
         change = { action, email, name: body.name.trim() }
       } else if (action === 'set-status' && typeof body.active === 'boolean') {
         change = { action, email, active: body.active }

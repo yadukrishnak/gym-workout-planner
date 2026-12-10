@@ -54,7 +54,7 @@ export default function App() {
   const exercise = Object.hasOwn(EXERCISE_BY_ID,id) ? EXERCISE_BY_ID[id] : undefined
   const viewProps = {store,onChange:(next:typeof store)=>{setStore(next);setStorageOk(saveLogs(next))},storageOk,onBack:()=>{window.location.hash='/programmes'}}
   return <div className="studio"><a className="skip" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a>
-    <aside className={'rail'+(menu?' expanded':'')}><div className="brand-row"><a href="#/" className="brand" onClick={()=>setMenu(false)}><span className="mark" aria-hidden="true">Ⅲ</span> Formline</a><button className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?'Close ✕':'Menu ☰'}</button></div>
+    <aside className={'rail'+(menu?' expanded':'')}><div className="brand-row"><a href="#/" className="brand" onClick={()=>setMenu(false)}><span className="mark" aria-hidden="true">Ⅲ</span> Formline Global</a><button className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?'Close ✕':'Menu ☰'}</button></div>
       <nav id="navigation" aria-label="Main navigation">{nav.map(([key,title,icon])=><a key={key} href={'#/'+key} onClick={()=>setMenu(false)} aria-current={active===key?'page':undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>{title}</a>)}</nav>
       <div className="pilot-links"><a href="#/admin-login">Admin Login</a><a href="#/customer-login">User Login</a><a href="#/plans">Personal programmes</a></div>
       <div className="rail-foot"><i/> Local workspace</div>
@@ -75,5 +75,5 @@ export default function App() {
      route==='progress' ? <SessionHistory legacy={store}/> : route==='settings' ? <Settings programmes={programmes} prefs={{...prefs,programId:program.id}} save={savePrefs}/> :
      route==='guide' ? <GuideView/> : (route==='plans' || route==='yadu') ? <PrivatePlans planId={route==='plans' ? id : undefined} {...viewProps}/> :
      <section className="sheet"><h1>Page unavailable</h1><a href="#/">Return to overview →</a></section>}
-    </main><footer>Formline <span>Workout Planner · General training information</span></footer></div></div>
+    </main><footer>Formline Global <span>Workout Planner · General training information</span></footer></div></div>
 }
