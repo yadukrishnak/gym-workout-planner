@@ -1,4 +1,4 @@
-import { TRAINING_TEMPLATES } from './trainingTemplates'
+import { TRAINING_TEMPLATES } from './trainingTemplates.ts'
 import type { Block, Program } from '../types'
 
 /** Shorthand so the day definitions stay readable. */

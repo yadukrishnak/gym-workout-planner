@@ -13,7 +13,7 @@ export function createTrainerStore(db) {
           pipeline: [{ $match: { status: 'published' } }, { $project: { _id: 0, planId: 1, name: '$program.name' } }, { $sort: { name: 1 } }],
           as: 'programmes',
         } },
-        { $project: { _id: 0, email: 1, name: 1, active: 1, pending: 1, coachingGoal: 1, programmes: 1 } },
+        { $project: { _id: 0, email: 1, name: 1, active: 1, pending: 1, coachingGoal: 1, phone: 1, age: 1, heightCm: 1, currentWeightKg: 1, fitnessLevel: 1, programmes: 1 } },
       ]).toArray()
     },
     async applyTrainerChange(trainerEmail, change) {
@@ -28,7 +28,7 @@ export function createTrainerStore(db) {
         const target = { _id: email, role: 'customer', trainerEmail }
         if (action === 'invite') {
           await users.insertOne({
-            _id: email, email, role: 'customer', trainerEmail, name: change.name, pending: true, active: false,
+            _id: email, email, role: 'customer', trainerEmail, ...change.profile, createdAt: new Date(), pending: true, active: false,
             invitationHash: change.invitationHash, invitationExpiresAt: change.invitationExpiresAt,
           }, opts)
         } else {
@@ -40,11 +40,15 @@ export function createTrainerStore(db) {
               invitationHash: change.invitationHash, invitationExpiresAt: change.invitationExpiresAt,
             } }, opts)
           } else if (action === 'update-customer') {
-            if (existing.name === change.name && (existing.coachingGoal ?? '') === change.coachingGoal) return
-            await users.updateOne(target, { $set: { name: change.name, coachingGoal: change.coachingGoal } }, opts)
+            if (Object.entries(change.profile).every(([key,value]) => existing[key] === value)) return
+            await users.updateOne(target, { $set: change.profile }, opts)
+          } else if (action === 'set-customer-status') {
+            if (existing.pending) throw new ManagementError(409, 'The account must accept its invitation first.')
+            if (existing.active === change.active) return
+            await users.updateOne(target, { $set: { active: change.active }, $inc: { sessionVersion: 1 } }, opts)
           }
         }
-        await audit.insertOne({ actor: trainerEmail, target: email, action, at: new Date() }, opts)
+        await audit.insertOne({ actor: trainerEmail, target: email, action, ...(action === 'set-customer-status' ? { active: change.active } : {}), at: new Date() }, opts)
       }))
     },
   }

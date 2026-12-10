@@ -1,3 +1,5 @@
+import { changePublication } from './assigned-workouts-store.mjs'
+import { todayUtc } from './workout-validation.mjs'
 import { ManagementError } from './pilot-admin.mjs'
 
 const authFields = { _id: 0, email: 1, role: 1, name: 1, active: 1, trainerEmail: 1, pending: 1 }
@@ -39,7 +41,7 @@ export function createManagementStore(db) {
         let metadata
         if (action === 'invite') {
           await users.insertOne({
-            _id: email, email, role: change.role, name: change.name, pending: true, active: false,
+            _id: email, email, role: change.role, name: change.name, createdAt: new Date(), pending: true, active: false,
             invitationHash: change.invitationHash, invitationExpiresAt: change.invitationExpiresAt,
           }, opts)
           metadata = { role: change.role }
@@ -79,7 +81,13 @@ export function createManagementStore(db) {
             const plan = await plans.findOne(match, opts)
             if (!plan) throw new ManagementError(404, 'Programme unavailable.')
             if (plan.status === change.status) return
-            await plans.updateOne(match, { $set: { status: change.status } }, opts)
+            if (plan.startDate) {
+              await users.updateOne(target, { $inc: { workoutWriteVersion: 1 } }, opts)
+              await changePublication(db, plan, change.status, todayUtc(), opts)
+              await plans.updateOne(match, { $inc: { revision: 1 } }, opts)
+            } else {
+              await plans.updateOne(match, { $set: { status: change.status } }, opts)
+            }
             metadata = { planId: change.planId, status: change.status }
           }
         }

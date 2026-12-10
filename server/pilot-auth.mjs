@@ -43,19 +43,19 @@ export async function getSessionUser(req, getStore) {
   return user?.active && (user.sessionVersion ?? 0) === (session.sessionVersion ?? 0) ? user : null
 }
 
-export async function readJson(req) {
+export async function readJson(req, limit = 4096) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new Error('Content type')
   // Vercel may provide an already parsed body.
   if (req.body !== undefined) {
     const body = typeof req.body === 'string' ? req.body : JSON.stringify(req.body)
-    if (!body || Buffer.byteLength(body) > 4096) throw new Error('Body size')
+    if (!body || Buffer.byteLength(body) > limit) throw new Error('Body size')
     return JSON.parse(body)
   }
   let length = 0
   const chunks = []
   for await (const chunk of req) {
     length += chunk.length
-    if (length > 4096) throw new Error('Body size')
+    if (length > limit) throw new Error('Body size')
     chunks.push(chunk)
   }
   return JSON.parse(Buffer.concat(chunks).toString())

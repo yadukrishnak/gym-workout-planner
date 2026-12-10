@@ -4,6 +4,7 @@ import type { LogStore, Program } from '../types'
 import { CoverageView } from './CoverageView'
 import { SessionStart } from './Workouts'
 import { EXERCISE_BY_ID } from '../data/exercises'
+import type { AssignedProgram } from '../data/assignedWorkouts'
 import { dose } from '../data/exercisePlanning'
 
 interface Props {
@@ -11,7 +12,7 @@ interface Props {
   backLabel?: string
   initialDate?: string
   initialDay?: string
-  program: Program
+  program: AssignedProgram
   store: LogStore
   onChange: (s: LogStore) => void
   storageOk: boolean
@@ -145,7 +146,7 @@ export function ProgramView({
 
             {!readOnly && <SessionStart key={day.id} program={program} day={day} date={initialDate}/>}
             <div className="section-head"><h2>Session plan</h2></div>
-            <div className="history">{day.blocks.map((b,i)=><div key={i}><a href={'#/exercise/'+b.exerciseId}>{EXERCISE_BY_ID[b.exerciseId].name} →</a><p>{dose(b)} · Rest {b.rest}</p>{b.note && <p>{b.note}</p>}</div>)}</div>
+            <div className="history">{day.blocks.map((b,i)=><div key={i}>{EXERCISE_BY_ID[b.exerciseId] ? <a href={'#/exercise/'+b.exerciseId}>{EXERCISE_BY_ID[b.exerciseId].name} →</a> : <strong>{program.customExercises?.find(ex => ex.id === b.exerciseId)?.name ?? b.exerciseId}</strong>}<p>{dose(b)} · Rest {b.rest}{b.weightKg!=null?' · Suggested '+b.weightKg+' kg':''}</p>{b.note && <p>{b.note}</p>}</div>)}</div>
             <div className="mt-5 rounded-xl border border-line bg-panel p-4">
               <h3 className="text-[13px] font-semibold text-slate-200">
                 Before you leave

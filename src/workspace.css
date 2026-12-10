@@ -78,3 +78,12 @@ body{background:#101210;color:#f4f5ef;font-family:Inter,"Segoe UI",Arial,sans-se
 .admin-account-detail{display:grid;gap:12px;border-top:1px solid #65725d;padding-top:12px;overflow-wrap:anywhere}
 .admin-account-detail .alternative{justify-self:start}
 .admin-records li{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:6px 16px;border-bottom:1px solid #475541;padding-bottom:8px;overflow-wrap:anywhere}
+
+.workout-metrics{display:grid;grid-template-columns:repeat(auto-fit,minmax(110px,1fr));gap:10px;margin:14px 0}
+.workout-metrics div{background:#151a15;border-radius:8px;padding:10px;min-width:0}
+.workout-metrics dt{font-size:.8rem;color:#b8c5b1}.workout-metrics dd{font-size:1.15rem;font-weight:650;margin:4px 0 0}
+.assigned-actions{display:flex;align-items:center;gap:8px;flex-wrap:wrap}.assigned-actions button:not(.action){padding:6px 9px;border:1px solid #65725d;border-radius:6px}
+.assigned-preview{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:12px;margin:10px 0}.assigned-video{width:100%;aspect-ratio:16/9;border:0}
+.planner-form textarea{border:1px solid #65725d;border-radius:6px;background:#151a15;color:#f4f7ef;padding:8px;min-height:72px}
+.assigned-editor{margin-top:16px}.assigned-editor .block-editor{display:grid;gap:9px}
+@media(max-width:700px){.assigned-preview{grid-template-columns:1fr}.routine-week button{min-width:0;overflow-wrap:anywhere}}

@@ -27,18 +27,41 @@ export function createTrainerHandler(getStore, { origins }) {
       const email = normalizeEmail(body.email)
       const { action } = body
       if (!email) return send(400, { error: 'Enter a valid email address.' })
-      if (action === 'update-customer') {
-        if (!isDisplayName(body.name) || typeof body.coachingGoal !== 'string' || body.coachingGoal.trim().length > 240) {
+      if (action === 'set-customer-status' && typeof body.active === 'boolean') {
+        await store.applyTrainerChange(actor.email, { action, email, active: body.active })
+        return send(200, { ok: true })
+      }
+      const profile = {}
+      if (action === 'invite' || action === 'update-customer') {
+        if (!isDisplayName(body.name) || (body.coachingGoal != null &&
+            (typeof body.coachingGoal !== 'string' || body.coachingGoal.trim().length > 240))) {
           return send(400, { error: 'Enter a display name and keep the training goal within 240 characters.' })
         }
-        await store.applyTrainerChange(actor.email, { action, email, name: body.name.trim(), coachingGoal: body.coachingGoal.trim() })
+        profile.name = body.name.trim()
+        profile.coachingGoal = body.coachingGoal?.trim() ?? ''
+        if (body.fitnessLevel != null) {
+          if (!['beginner', 'intermediate', 'advanced', ''].includes(body.fitnessLevel)) return send(400, { error: 'Choose a valid fitness level.' })
+          profile.fitnessLevel = body.fitnessLevel
+        }
+        if (body.phone != null) {
+          if (typeof body.phone !== 'string' || !/^[+0-9() .-]{0,32}$/.test(body.phone)) return send(400, { error: 'Enter a valid phone number.' })
+          profile.phone = body.phone.trim()
+        }
+        for (const [key, minimum, maximum] of [['age', 1, 125], ['heightCm', 30, 290], ['currentWeightKg', 1, 700]]) {
+          if (body[key] === undefined) continue
+          if (body[key] !== null && (!Number.isFinite(body[key]) || body[key] < minimum || body[key] > maximum ||
+              (key === 'age' && !Number.isInteger(body[key])))) return send(400, { error: 'Check the customer’s measurements.' })
+          profile[key] = body[key]
+        }
+      }
+      if (action === 'update-customer') {
+        await store.applyTrainerChange(actor.email, { action, email, profile })
         return send(200, { ok: true })
       }
       if (action !== 'invite' && action !== 'renew-invite') return send(400, { error: 'Invalid customer change.' })
-      if (action === 'invite' && !isDisplayName(body.name)) return send(400, { error: 'Enter a display name.' })
       const { invitation, ...credentials } = createInvitation()
       await store.applyTrainerChange(actor.email, {
-        action, email, name: action === 'invite' ? body.name.trim() : undefined, ...credentials,
+        action, email, profile, ...credentials,
       })
       return send(200, { invitation })
     } catch (error) {

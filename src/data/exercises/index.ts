@@ -1,11 +1,11 @@
-import { CONDITIONING } from './conditioning'
+import { CONDITIONING } from './conditioning.ts'
 import type { Exercise } from '../../types'
-import { ARMS } from './arms'
-import { BACK } from './back'
-import { CHEST } from './chest'
-import { CORE } from './core'
-import { LEGS } from './legs'
-import { SHOULDERS } from './shoulders'
+import { ARMS } from './arms.ts'
+import { BACK } from './back.ts'
+import { CHEST } from './chest.ts'
+import { CORE } from './core.ts'
+import { LEGS } from './legs.ts'
+import { SHOULDERS } from './shoulders.ts'
 
 export const EXERCISES: Exercise[] = [
   ...CHEST,

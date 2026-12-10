@@ -80,6 +80,8 @@ export interface Block {
   /** Reps are seconds, for planks and carries. */
   isTime?: boolean
   note?: string
+  weightKg?: number | null
+  altIds?: string[]
 }
 
 export type DayKind = 'core' | 'addon'

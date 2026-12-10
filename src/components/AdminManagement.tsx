@@ -10,7 +10,7 @@ type Overview = { accounts: Account[]; programmes: Programme[]; events: AuditEve
 const roleLabels = { admin: 'Super Admin', trainer: 'Trainer', customer: 'Customer' }
 const actionLabels: Record<string, string> = {
   invite: 'Created invitation', 'renew-invite': 'Renewed invitation', 'invitation-accepted': 'Accepted invitation',
-  'update-customer': 'Updated customer profile', rename: 'Updated name', 'set-status': 'Changed account status', 'assign-trainer': 'Changed trainer',
+  'update-customer': 'Updated customer profile', 'set-customer-status': 'Changed customer status', rename: 'Updated name', 'set-status': 'Changed account status', 'assign-trainer': 'Changed trainer',
   'set-plan-status': 'Changed programme visibility',
 }
 

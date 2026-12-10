@@ -1,4 +1,5 @@
 import { MongoClient } from 'mongodb'
+import { createAssignedWorkoutsStore } from './assigned-workouts-store.mjs'
 import { createTrainerStore } from './pilot-trainer-store.mjs'
 import { createManagementStore } from './pilot-management.mjs'
 
@@ -24,10 +25,11 @@ export async function getPilotStore() {
   const sessions = db.collection('sessions')
   const attempts = db.collection('authAttempts')
   const plans = db.collection('assignedPlans')
-  const published = customerEmail => ({ customerEmail, status: 'published' })
+  const published = customerEmail => ({ customerEmail, status: 'published', $or: [{ endDate: null }, { endDate: { $gte: new Date().toISOString().slice(0,10) } }] })
   return {
     ...createManagementStore(db),
     ...createTrainerStore(db),
+    ...createAssignedWorkoutsStore(db),
     listAssignedPlans: customerEmail => plans.find(published(customerEmail), {
       projection: { _id: 0, planId: 1, 'program.name': 1, 'program.tagline': 1 },
     }).sort({ planId: 1 }).toArray(),

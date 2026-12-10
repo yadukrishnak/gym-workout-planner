@@ -1,7 +1,7 @@
 import { useSyncExternalStore } from 'react'
 import type { Block, Day, Program, SetLog } from '../types'
 
-export const weekdays = ['Monday','Tuesday','Wednesday','Thursday','Friday','Saturday','Sunday']
+export { weekdays, localDate } from './workoutCalendar'
 export type SessionBlock = Block & { entries:SetLog[] }
 export interface Workout {
   id:string
@@ -56,8 +56,5 @@ export function sessionBlock(block:Block):SessionBlock {
 }
 export function newWorkout(program:Program,day:Day,date:string):Workout {
   return {id:crypto.randomUUID(),programId:program.id,dayId:day.id,date,title:day.title,routine:program.name,complete:false,blocks:day.blocks.map(sessionBlock)}
-}
-export function localDate(d:Date) {
-  return [d.getFullYear(),String(d.getMonth()+1).padStart(2,'0'),String(d.getDate()).padStart(2,'0')].join('-')
 }
 

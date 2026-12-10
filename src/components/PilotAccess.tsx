@@ -1,8 +1,10 @@
-import { useEffect, useState } from 'react'
+import { lazy, Suspense, useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
-import { TrainerWorkspace } from './TrainerWorkspace'
 import { AdminManagement } from './AdminManagement'
 import { PageTitle } from './TrainingWorkspace'
+
+const TrainerWorkspace = lazy(() => import('./TrainerWorkspace').then(module => ({ default: module.TrainerWorkspace })))
+const CustomerWorkoutDashboard = lazy(() => import('./CustomerWorkoutDashboard').then(module => ({ default: module.CustomerWorkoutDashboard })))
 
 type Area = 'admin' | 'customer'
 type User = { email: string; role: 'admin' | 'trainer' | 'customer' }
@@ -70,7 +72,7 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
     }
   }
 
-  return <div className={dashboard && (user?.role === 'admin' || user?.role === 'trainer') ? 'admin-workspace' : 'pilot-access'}>
+  return <div className={dashboard && user ? 'admin-workspace' : 'pilot-access'}>
     <PageTitle title={dashboard ? (user ? workspace[user.role] : 'Workspace access') : loginTitle}
       subtitle={dashboard ? '' : area === 'admin' ? 'For administrators and independent trainers.' : 'For registered customers.'}/>
     <section className="sheet">
@@ -90,6 +92,9 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
         </form>}
     </section>
     {dashboard && user?.role === 'admin' && <AdminManagement/>}
-    {dashboard && user?.role === 'trainer' && <TrainerWorkspace/>}
+    <Suspense fallback={<p role="status">Loading workout workspace…</p>}>
+      {dashboard && user?.role === 'trainer' && <TrainerWorkspace/>}
+      {dashboard && user?.role === 'customer' && <CustomerWorkoutDashboard/>}
+    </Suspense>
   </div>
 }

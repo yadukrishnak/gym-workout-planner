@@ -1,10 +1,11 @@
 import { useEffect, useState } from 'react'
 import { PageTitle } from './TrainingWorkspace'
 import { ProgramView } from './ProgramView'
+import type { AssignedProgram } from '../data/assignedWorkouts'
 import type { LogStore, Program } from '../types'
 
 type Summary = { planId: string; program: Pick<Program, 'name' | 'tagline'> }
-type Plan = { program: Program; notes?: { title: string; body: string }[] }
+type Plan = { program: AssignedProgram; notes?: { title: string; body: string }[] }
 type State = { kind: 'loading' } | { kind: 'list'; plans: Summary[] } | { kind: 'detail'; plan: Plan }
   | { kind: 'error'; status: number; message: string }
 
@@ -36,6 +37,7 @@ export function PrivatePlans({ planId, ...viewProps }: Props) {
     return <>
       <ProgramView {...viewProps} program={state.plan.program} readOnly backLabel="Personal programmes"
         onBack={() => { window.location.hash = '/plans' }}/>
+      <p className="mt-5"><a href="#/customer-workspace">Open your weekly schedule and log a workout →</a></p>
       {!!state.plan.notes?.length && <section className="sheet mt-5">
         <h2>Coaching notes</h2>
         {state.plan.notes.map((note, index) => <div key={index}><h3>{note.title}</h3><p>{note.body}</p></div>)}

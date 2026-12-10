@@ -1,6 +1,7 @@
 import { createServer } from 'vite'
 import { createAuthHandler, hashPassword } from '../server/pilot-auth.mjs'
 import { createAdminHandler, ManagementError } from '../server/pilot-admin.mjs'
+import { createWorkoutsHandler } from '../server/assigned-workouts.mjs'
 import { createTrainerHandler } from '../server/pilot-trainer.mjs'
 import { createPlansHandler } from '../server/pilot-plans.mjs'
 import { pilotDemoPlans } from './pilot-demo-plans.mjs'
@@ -21,6 +22,8 @@ for (const role of roles) {
 
 const matchingPlans = email => pilotDemoPlans.filter(plan => plan.customerEmail === email && plan.status === 'published')
 const fixtures = {
+  readWorkouts: actor => ({viewerEmail:actor.email,members:[],programmes:[],versions:[],sessions:[],customExercises:[],trainer:null}),
+  saveAssignedWorkout: () => { throw new ManagementError(503, 'Connect the local preview to staging Atlas to save workouts.') },
   listTrainerCustomers: () => [],
   applyTrainerChange: () => { throw new ManagementError(503, 'Connect the local preview to staging Atlas to save changes.') },
   getAdminOverview: () => ({
@@ -57,6 +60,7 @@ const fixtures = {
 const getStore = process.env.MONGODB_URI ? getPilotStore : async () => fixtures
 const handler = createAuthHandler(getStore, { origins: [origin], secure: false })
 const plans = createPlansHandler(getStore)
+const workouts = createWorkoutsHandler(getStore, { origins: [origin] })
 const trainer = createTrainerHandler(getStore, { origins: [origin] })
 const admin = createAdminHandler(getStore, { origins: [origin] })
 const server = await createServer({
@@ -68,6 +72,7 @@ const server = await createServer({
         const route = new URL(req.url, origin).pathname
         if (route === '/api/auth') return void handler(req, res)
         if (route === '/api/plans') return void plans(req, res)
+        if (route === '/api/workouts') return void workouts(req, res)
         if (route === '/api/trainer') return void trainer(req, res)
         if (route === '/api/admin') return void admin(req, res)
         next()
