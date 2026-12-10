@@ -1,6 +1,7 @@
 import { useState } from 'react'
 import { alternativesFor, EXERCISE_BY_ID, youtubeSearch } from '../data/exercises'
 import type { Block, Exercise, LogStore } from '../types'
+import { hostedDemos } from '../data/hostedDemos'
 import { ExerciseAnimation } from './ExerciseAnimation'
 import { MotionDiagram } from './MotionDiagram'
 import { MuscleEmphasis } from './MuscleEmphasis'
@@ -43,7 +44,7 @@ export function ExerciseCard({ index, block, store, onChange, storageOk }: Props
       {/* ---------- header ---------- */}
       <div className="flex gap-3 p-3 sm:p-4">
         <ExerciseAnimation
-          dbId={ex.dbId}
+          exerciseId={ex.id}
           name={ex.name}
           className="h-24 w-24 shrink-0 sm:h-28 sm:w-28 xl:h-32 xl:w-32"
         />
@@ -85,7 +86,7 @@ export function ExerciseCard({ index, block, store, onChange, storageOk }: Props
               Rest {block.rest}
             </span>
             <a
-              href={youtubeSearch(ex.name)}
+              href={hostedDemos[ex.id] ? 'https://www.youtube.com/watch?v=' + hostedDemos[ex.id]?.videoId : youtubeSearch(ex.name)}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded bg-panel2 px-2 py-0.5 text-[11px] text-slate-400 transition-colors hover:bg-panel2/70 hover:text-accent"
@@ -227,7 +228,7 @@ export function ExerciseCard({ index, block, store, onChange, storageOk }: Props
 
       {/* ---------- logger ---------- */}
       <div className="border-t border-line p-3 sm:p-4">
-        <SetLogger
+        <SetLogger key={ex.id}
           exerciseId={ex.id}
           sets={block.sets}
           repsLow={block.repsLow}
@@ -261,9 +262,8 @@ function AlternativeCard({
     >
       <div className="flex gap-2.5 p-2.5">
         <ExerciseAnimation
-          dbId={alt.dbId}
+          exerciseId={alt.id}
           name={alt.name}
-          speed={1100}
           className="h-16 w-16 shrink-0 sm:h-20 sm:w-20"
         />
         <div className="min-w-0 flex-1">
@@ -300,7 +300,7 @@ function AlternativeCard({
               {open ? 'Hide details' : 'Details'}
             </button>
             <a
-              href={youtubeSearch(alt.name)}
+              href={hostedDemos[alt.id] ? 'https://www.youtube.com/watch?v=' + hostedDemos[alt.id]?.videoId : youtubeSearch(alt.name)}
               target="_blank"
               rel="noopener noreferrer"
               className="rounded bg-ink px-2 py-1 text-[11px] text-slate-400 transition-colors hover:text-accent"

@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { EXERCISES } from '../data/exercises'
+import { PageTitle } from './TrainingWorkspace'
 import { PROGRAMS } from '../data/programs'
 import { totalSets } from '../lib/coverage'
 import type { Level, Program } from '../types'
@@ -34,32 +34,7 @@ export function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
 
   return (
     <div className="space-y-8 sm:space-y-10">
-      {/* ---------------- hero ---------------- */}
-      <section className="text-center">
-        <h1 className="text-2xl font-bold leading-tight text-slate-50 sm:text-3xl lg:text-4xl xl:text-5xl">
-          Find a training plan that fits your week
-        </h1>
-        <p className="mx-auto mt-3 max-w-2xl text-[14px] leading-relaxed text-slate-400 sm:text-base xl:max-w-3xl xl:text-lg">
-          Five complete programmes, {EXERCISES.length} exercises, every movement
-          with an animated demonstration, a breakdown of which muscle heads it
-          actually works, and three alternatives if the machine is taken.
-        </p>
-        <div className="mt-5 flex flex-wrap justify-center gap-2 text-[12px] text-slate-500 sm:text-[13px]">
-          <span className="rounded-full border border-line bg-panel px-3 py-1">
-            {PROGRAMS.length} programmes
-          </span>
-          <span className="rounded-full border border-line bg-panel px-3 py-1">
-            {EXERCISES.length} exercises
-          </span>
-          <span className="rounded-full border border-line bg-panel px-3 py-1">
-            46 muscle heads tracked
-          </span>
-          <span className="rounded-full border border-line bg-panel px-3 py-1">
-            Free, no account
-          </span>
-        </div>
-      </section>
-
+      <PageTitle title="Training programmes" subtitle="Compare training splits by experience, weekly volume and time in the gym."/>
       {/* ---------------- filters ---------------- */}
       <section>
         <div className="flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between">
@@ -200,12 +175,10 @@ export function Dashboard({ onOpen }: { onOpen: (id: string) => void }) {
         </h2>
         <div className="mt-3 grid gap-3 sm:grid-cols-2 xl:grid-cols-4">
           <Advice title="New to the gym">
-            Start with the <strong>3-day Push / Pull / Legs</strong>. Three
-            sessions you actually attend beats five you plan and skip.
+            Try <strong>Full Body Foundations</strong> for two sessions a week, or a three-day split if your schedule allows.
           </Advice>
           <Advice title="6–18 months in">
-            Move to the <strong>4-day Upper / Lower</strong>. Twice-weekly
-            frequency is where most people see the biggest jump.
+            Consider <strong>4-day Upper / Lower</strong> if you want to spread your volume across four shorter sessions.
           </Advice>
           <Advice title="Unpredictable schedule">
             The <strong>4 + 2 split</strong> is built so the first four days are

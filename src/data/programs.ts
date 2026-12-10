@@ -1,3 +1,4 @@
+import { TRAINING_TEMPLATES } from './trainingTemplates'
 import type { Block, Program } from '../types'
 
 /** Shorthand so the day definitions stay readable. */
@@ -17,7 +18,7 @@ const b = (
 export const PPL_3: Program = {
   id: 'ppl-3',
   name: '3-Day Push / Pull / Legs',
-  tagline: 'The most time-efficient way to train everything.',
+  tagline: 'Three focused sessions for a three-day training week.',
   summary:
     'Three sessions a week, each covering a third of the body. Push trains chest, shoulders and triceps; Pull trains back and biceps; Legs trains everything below the waist. Every muscle gets one focused session, and you have four rest days to recover.',
   daysPerWeek: 3,
@@ -27,7 +28,7 @@ export const PPL_3: Program = {
   bestFor:
     'Anyone starting out, or anyone whose week genuinely only has three gym slots in it. Consistency beats ambition.',
   tradeOff:
-    'Each muscle is trained once a week. That works well early on, but once you are past roughly a year of steady training you will grow faster on four or more days.',
+    'Each area gets one focused session. If those sessions become too long, distributing the same work across more days may suit you.',
   equipment: 'Full gym — machines, cables, barbells and dumbbells',
   days: [
     {
@@ -92,7 +93,7 @@ export const PPL_3: Program = {
 export const UL_4: Program = {
   id: 'ul-4',
   name: '4-Day Upper / Lower',
-  tagline: 'The best balance of results and recovery for most people.',
+  tagline: 'Alternate upper and lower sessions across four training days.',
   summary:
     'Two upper-body days and two lower-body days. Every muscle is trained twice a week, which is the frequency the research most consistently favours, while still leaving three rest days.',
   daysPerWeek: 4,
@@ -539,7 +540,7 @@ export const SPLIT_4_2: Program = {
   ],
 }
 
-export const PROGRAMS: Program[] = [PPL_3, UL_4, PPLUL_5, PPL_6, SPLIT_4_2]
+export const PROGRAMS: Program[] = [PPL_3, UL_4, PPLUL_5, PPL_6, SPLIT_4_2, ...TRAINING_TEMPLATES]
 
 export const PROGRAM_BY_ID: Record<string, Program> = Object.fromEntries(
   PROGRAMS.map((p) => [p.id, p]),

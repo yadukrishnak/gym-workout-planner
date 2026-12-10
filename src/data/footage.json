@@ -1,0 +1,614 @@
+{
+  "arnold_press": {
+    "author": "U.S. military visual information",
+    "edited": true,
+    "file": "arnold_press",
+    "license": "Public domain (U.S.)",
+    "source": "DVIDS",
+    "terms": "https://www.dvidshub.net/about/copyright",
+    "url": "https://www.dvidshub.net/video/636919/dumbbel-arnold-press"
+  },
+  "assisted_pull_up": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "assisted_pull_up",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/243/"
+  },
+  "bar_pushdown": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "bar_pushdown",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/135/"
+  },
+  "barbell_bench": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-barbell-bench-press",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "barbell_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "barbell_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/130/"
+  },
+  "barbell_ohp": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-barbell-overhead-press",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "barbell_row": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-bent-over-barbell-row",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "barbell_squat": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-barbell-back-squat",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "bent_over_reverse_fly": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "bent_over_reverse_fly",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/178/"
+  },
+  "cable_crossover": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "cable_crossover",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "cable_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "cable_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/133/"
+  },
+  "cable_hammer_curl": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "cable_hammer_curl",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "cable_lateral_raise": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "cable_lateral_raise",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "chest_supported_row": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "chest_supported_row",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/125/"
+  },
+  "db_bench": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_bench",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/84/"
+  },
+  "db_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/172/"
+  },
+  "db_fly": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_fly",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/85/"
+  },
+  "db_lunge": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_lunge",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/207/"
+  },
+  "db_overhead_extension": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_overhead_extension",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/140/"
+  },
+  "db_pullover": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_pullover",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/99/"
+  },
+  "db_rdl": {
+    "author": "U.S. military visual information",
+    "edited": true,
+    "file": "db_rdl",
+    "license": "Public domain (U.S.)",
+    "source": "DVIDS",
+    "terms": "https://www.dvidshub.net/about/copyright",
+    "url": "https://www.dvidshub.net/video/517516/dumbbell-romanian-deadlift"
+  },
+  "db_shoulder_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_shoulder_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/111/"
+  },
+  "db_shrug": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "db_shrug",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/129/"
+  },
+  "deadlift": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-barbell-deadlift",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "face_pull": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "face_pull",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "front_squat": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "front_squat",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/201/"
+  },
+  "goblet_squat": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "goblet_squat",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "hack_squat": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "hack_squat",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/157/"
+  },
+  "hammer_curl": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-hammer-curls",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "high_cable_crossover": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "high_cable_crossover",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/126/"
+  },
+  "hip_abduction": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "hip_abduction",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/158/"
+  },
+  "hip_adduction": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "hip_adduction",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/247/"
+  },
+  "hip_thrust": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-barbell-hip-thrust",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "incline_cable_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "incline_cable_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/160/"
+  },
+  "incline_db_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "incline_db_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/200/"
+  },
+  "incline_press_machine": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "incline_press_machine",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/162/"
+  },
+  "lat_pulldown": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "lat_pulldown",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "lateral_raise": {
+    "author": "Your Move",
+    "edited": false,
+    "file": "tim-dumbbell-lateral-raise",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "leg_extension": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "leg_extension",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "leg_press": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "leg_press",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "low_cable_crossover": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "low_cable_crossover",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/90/"
+  },
+  "lying_leg_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "lying_leg_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/211/"
+  },
+  "machine_bench_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "machine_bench_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/87/"
+  },
+  "machine_chest_press": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "machine_chest_press",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "machine_shoulder_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "machine_shoulder_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/115/"
+  },
+  "overhead_rope_extension": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "overhead_rope_extension",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "plank": {
+    "author": "U.S. military visual information",
+    "edited": true,
+    "file": "plank",
+    "license": "Public domain (U.S.)",
+    "source": "DVIDS",
+    "terms": "https://www.dvidshub.net/about/copyright",
+    "url": "https://www.dvidshub.net/video/825280/forearm-plank"
+  },
+  "preacher_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "preacher_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/132/"
+  },
+  "pull_up": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "pull_up",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/244/"
+  },
+  "rdl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "rdl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/180/"
+  },
+  "reverse_pec_deck": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "reverse_pec_deck",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/124/"
+  },
+  "rope_pushdown": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "rope_pushdown",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/136/"
+  },
+  "rope_straight_arm_pulldown": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "rope_straight_arm_pulldown",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/109/"
+  },
+  "seated_barbell_press": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "seated_barbell_press",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/120/"
+  },
+  "seated_cable_row": {
+    "author": "Your Move",
+    "edited": true,
+    "file": "seated_cable_row",
+    "license": "Free exercise video terms",
+    "source": "Your Move",
+    "terms": "https://ymove.app/free-exercise-videos",
+    "url": "https://ymove.app/exercise-api"
+  },
+  "seated_calf_raise": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "seated_calf_raise",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/190/"
+  },
+  "seated_leg_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "seated_leg_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/213/"
+  },
+  "side_plank": {
+    "author": "U.S. military visual information",
+    "edited": true,
+    "file": "side_plank",
+    "license": "Public domain (U.S.)",
+    "source": "DVIDS",
+    "terms": "https://www.dvidshub.net/about/copyright",
+    "url": "https://www.dvidshub.net/video/640254/side-plank"
+  },
+  "skullcrusher": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "skullcrusher",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/142/"
+  },
+  "smith_squat": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "smith_squat",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/148/"
+  },
+  "split_squat": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "split_squat",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/155/"
+  },
+  "standing_calf_raise": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "standing_calf_raise",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/191/"
+  },
+  "standing_leg_curl": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "standing_leg_curl",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/214/"
+  },
+  "straight_arm_pulldown": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "straight_arm_pulldown",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/107/"
+  },
+  "triceps_dips": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "triceps_dips",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/64/"
+  },
+  "triceps_kickback": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "triceps_kickback",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/97/"
+  },
+  "two_db_row": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "two_db_row",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/98/"
+  },
+  "walking_lunge": {
+    "author": "Goulart",
+    "edited": true,
+    "file": "walking_lunge",
+    "license": "CC BY-SA 4.0",
+    "source": "wger",
+    "terms": "https://creativecommons.org/licenses/by-sa/4.0/",
+    "url": "https://wger.de/api/v2/video/209/"
+  }
+}

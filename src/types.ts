@@ -42,7 +42,7 @@ export type EquipmentType =
 /** Movement pattern tag, the convention most training sites use. */
 export type Pattern =
   | 'horizontal-push' | 'vertical-push' | 'horizontal-pull' | 'vertical-pull'
-  | 'squat' | 'hinge' | 'lunge' | 'isolation' | 'carry' | 'core'
+  | 'squat' | 'hinge' | 'lunge' | 'isolation' | 'carry' | 'core' | 'cardio' | 'mobility'
 
 export type Level = 'beginner' | 'intermediate' | 'advanced'
 

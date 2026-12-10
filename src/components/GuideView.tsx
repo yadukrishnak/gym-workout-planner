@@ -31,6 +31,7 @@ export function GuideView() {
         </div>
       </section>
 
+      <section className="sheet"><small>Programme selection</small><h2>Choose a starting point</h2><p>Match the weekly schedule to the time and equipment you have. For strength, practise your main lifts with enough rest between sets. For muscle growth, build weekly volume gradually as you recover. Scale the starting sets to your experience.</p><a href="https://acsm.org/resistance-training-guidelines-update-2026/" target="_blank" rel="noreferrer">ACSM resistance training guidance ↗</a></section>
       {/* ---------- progression ---------- */}
       <section>
         <h2 className="text-lg font-semibold text-slate-100 sm:text-xl">

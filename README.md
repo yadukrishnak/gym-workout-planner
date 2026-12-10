@@ -1,7 +1,7 @@
 # Workout Planner
 
 A free gym training site: five complete programmes from 3 to 6 days a week,
-137 exercises with animated demonstrations, a breakdown of which individual
+142 exercises with original looping demonstrations, a breakdown of which individual
 muscle heads each movement works, three swappable alternatives per exercise,
 and a per-set weight log. No account, no backend, no tracking.
 
@@ -95,7 +95,7 @@ src/
     ExerciseLibrary.tsx    Searchable/filterable library
     CoverageView.tsx       Weekly muscle heatmap
     GuideView.tsx          Training principles
-    ExerciseAnimation.tsx  Cross-fades start/finish frames
+    ExerciseAnimation.tsx  Viewport-aware GIF and still previews
     MuscleEmphasis.tsx     Percentage bars per muscle head
     SetLogger.tsx          Per-set weight and rep inputs
   App.tsx                  Hash router and layout
@@ -108,17 +108,11 @@ Programmes are **data, not pages**. Adding another split means adding a
 stored as `altIds` referencing other library entries rather than inline text,
 which is precisely what lets an alternative render a full card of its own.
 
-### Where the animations come from
+### Exercise demonstrations
 
-Each exercise carries a `dbId` pointing at
-[free-exercise-db](https://github.com/yuhonas/free-exercise-db), a public-domain
-dataset of ~870 exercises with a start frame and a finish frame per movement.
-`ExerciseAnimation` cross-fades between them. Images are served from jsDelivr
-with raw.githubusercontent.com as a fallback host, and are not bundled.
+Formline serves original looping GIFs and matching stills from `public/demos`. The exercise ID is the filename. The library animates visible cards and includes a motion toggle. Reduced-motion preferences initially select the stills.
 
-Public domain was a deliberate choice: scraped GIFs from commercial fitness
-sites would be both a licensing problem and fragile. All 137 image IDs are
-verified against the dataset.
+To regenerate the artwork, install Pillow in a Python environment and run `python scripts/render_demos.py`. The renderer checks that every exercise has an explicit movement profile. Generation is separate from the production build.
 
 ## Muscle coverage maths
 

@@ -2,9 +2,13 @@ import { useEffect, useState } from 'react'
 import { totalSets } from '../lib/coverage'
 import type { LogStore, Program } from '../types'
 import { CoverageView } from './CoverageView'
-import { ExerciseCard } from './ExerciseCard'
+import { SessionStart } from './Workouts'
+import { EXERCISE_BY_ID } from '../data/exercises'
+import { dose } from '../data/exercisePlanning'
 
 interface Props {
+  initialDate?: string
+  initialDay?: string
   program: Program
   store: LogStore
   onChange: (s: LogStore) => void
@@ -16,16 +20,13 @@ type Tab = { kind: 'day'; id: string } | { kind: 'overview' } | { kind: 'coverag
 
 export function ProgramView({
   program,
-  store,
-  onChange,
-  storageOk,
+  initialDay,
+  initialDate,
   onBack,
 }: Props) {
-  const [tab, setTab] = useState<Tab>({ kind: 'overview' })
-
-  useEffect(() => {
-    setTab({ kind: 'overview' })
-  }, [program.id])
+  const [tab, setTab] = useState<Tab>(() => initialDay && program.days.some(d => d.id === initialDay)
+    ? { kind: 'day', id: initialDay }
+    : { kind: 'overview' })
 
   useEffect(() => {
     window.scrollTo({ top: 0 })
@@ -138,19 +139,9 @@ export function ProgramView({
               )}
             </div>
 
-            <div className="space-y-3 xl:grid xl:grid-cols-2 xl:gap-4 xl:space-y-0 2xl:grid-cols-3">
-              {day.blocks.map((blk, i) => (
-                <ExerciseCard
-                  key={`${day.id}-${blk.exerciseId}-${i}`}
-                  index={i + 1}
-                  block={blk}
-                  store={store}
-                  onChange={onChange}
-                  storageOk={storageOk}
-                />
-              ))}
-            </div>
-
+            <SessionStart key={day.id} program={program} day={day} date={initialDate}/>
+            <div className="section-head"><h2>Session plan</h2></div>
+            <div className="history">{day.blocks.map((b,i)=><div key={i}><a href={'#/exercise/'+b.exerciseId}>{EXERCISE_BY_ID[b.exerciseId].name} →</a><p>{dose(b)} · Rest {b.rest}</p>{b.note && <p>{b.note}</p>}</div>)}</div>
             <div className="mt-5 rounded-xl border border-line bg-panel p-4">
               <h3 className="text-[13px] font-semibold text-slate-200">
                 Before you leave

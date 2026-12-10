@@ -14,12 +14,12 @@ export default {
   theme: {
     extend: {
       colors: {
-        ink: '#0a0c10',
-        panel: '#141821',
-        panel2: '#1b2130',
-        line: '#2a3344',
-        accent: '#38bdf8',
-        accent2: '#22d3ee',
+        ink: '#101210',
+        panel: '#191c19',
+        panel2: '#242824',
+        line: '#363b35',
+        accent: '#c0ef70',
+        accent2: '#a9d765',
         warn: '#fbbf24',
         good: '#34d399',
         bad: '#fb7185',

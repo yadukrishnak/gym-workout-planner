@@ -1,3 +1,4 @@
+import { CONDITIONING } from './conditioning'
 import type { Exercise } from '../../types'
 import { ARMS } from './arms'
 import { BACK } from './back'
@@ -13,6 +14,7 @@ export const EXERCISES: Exercise[] = [
   ...ARMS,
   ...LEGS,
   ...CORE,
+  ...CONDITIONING,
 ]
 
 export const EXERCISE_BY_ID: Record<string, Exercise> = Object.fromEntries(
@@ -24,25 +26,6 @@ export function alternativesFor(ex: Exercise): Exercise[] {
   return ex.altIds
     .map((id) => EXERCISE_BY_ID[id])
     .filter((e): e is Exercise => Boolean(e))
-}
-
-/**
- * Sources for the public-domain free-exercise-db image frames.
- * jsDelivr is tried first; raw GitHub is the per-image fallback.
- */
-export const IMG_BASES = [
-  'https://cdn.jsdelivr.net/gh/yuhonas/free-exercise-db@main/exercises',
-  'https://raw.githubusercontent.com/yuhonas/free-exercise-db/main/exercises',
-] as const
-
-export function frameUrls(
-  dbId?: string,
-  baseIndex = 0,
-): [string, string] | null {
-  if (!dbId) return null
-  const base = IMG_BASES[baseIndex]
-  if (!base) return null
-  return [`${base}/${dbId}/0.jpg`, `${base}/${dbId}/1.jpg`]
 }
 
 export function youtubeSearch(name: string): string {

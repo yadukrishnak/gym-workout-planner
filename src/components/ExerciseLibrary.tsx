@@ -1,8 +1,14 @@
-import { useMemo, useState } from 'react'
+import { useEffect, useMemo, useState } from 'react'
 import { alternativesFor, EXERCISES, youtubeSearch } from '../data/exercises'
-import { GROUPS, GROUP_COLOR, MUSCLE_BY_ID } from '../data/muscles'
+import { MUSCLE_BY_ID } from '../data/muscles'
 import type { EquipmentType, Exercise, MuscleGroupId } from '../types'
+import { hostedDemos, reviewedExercises } from '../data/hostedDemos'
+import { movementMedia, previewLabel } from '../data/movementMedia'
+import { footage } from '../data/footage'
 import { ExerciseAnimation } from './ExerciseAnimation'
+import { categories, categoriesFor, dose, startingBlock } from '../data/exercisePlanning'
+import { PageTitle } from './TrainingWorkspace'
+import { MuscleMap } from './MuscleMap'
 import { MuscleEmphasis } from './MuscleEmphasis'
 
 const EQUIPMENT: EquipmentType[] = [
@@ -22,15 +28,33 @@ function groupOf(ex: Exercise): MuscleGroupId {
 }
 
 export function ExerciseLibrary() {
+  const [animate,setAnimate] = useState(() => !window.matchMedia('(prefers-reduced-motion: reduce)').matches)
+  useEffect(() => {
+    const preference = window.matchMedia('(prefers-reduced-motion: reduce)')
+    const update = () => setAnimate(!preference.matches)
+    preference.addEventListener('change',update)
+    return () => preference.removeEventListener('change',update)
+  }, [])
+  const [media,setMedia] = useState<'all'|'local'|'hosted'|'original'>(() => {
+    const filter = new URLSearchParams(window.location.search).get('footage')
+    if (filter === 'original') return 'original'
+    if (filter === 'local' || filter === 'filmed') return 'local'
+    if (filter === 'hosted' || filter === 'missing') return 'hosted'
+    return 'all'
+  })
+  const hostedCount = EXERCISES.filter(ex => hostedDemos[ex.id]).length
   const [query, setQuery] = useState('')
-  const [group, setGroup] = useState<MuscleGroupId | 'all'>('all')
+  const [group, setGroup] = useState('all')
   const [equip, setEquip] = useState<EquipmentType | 'all'>('all')
-  const [openId, setOpenId] = useState<string | null>(null)
+
 
   const results = useMemo(() => {
     const q = query.trim().toLowerCase()
     return EXERCISES.filter((ex) => {
-      if (group !== 'all' && groupOf(ex) !== group) return false
+      if (media === 'local' && !footage[ex.id] && movementMedia[ex.id]?.kind !== 'video') return false
+      if (media === 'hosted' && !hostedDemos[ex.id]) return false
+      if (media === 'original' && !reviewedExercises.has(ex.id)) return false
+      if (group !== 'all' && !categoriesFor(ex).includes(group)) return false
       if (equip !== 'all' && ex.equipmentType !== equip) return false
       if (!q) return true
       const haystack = [
@@ -44,20 +68,11 @@ export function ExerciseLibrary() {
         .toLowerCase()
       return haystack.includes(q)
     })
-  }, [query, group, equip])
+  }, [query, group, equip, media])
 
   return (
     <div className="space-y-5">
-      <header>
-        <h1 className="text-xl font-bold text-slate-50 sm:text-2xl xl:text-3xl">
-          Exercise library
-        </h1>
-        <p className="mt-1 text-[13px] text-slate-400 sm:text-sm">
-          All {EXERCISES.length} exercises, with an animated demonstration, the
-          muscle heads each one works, setup cues and three alternatives.
-        </p>
-      </header>
-
+      <PageTitle title="Exercise library" subtitle={EXERCISES.length + " movements with technique cues, muscle maps and alternatives."}/>
       {/* ---------- search + filters ---------- */}
       <div className="space-y-3">
         <input
@@ -72,14 +87,13 @@ export function ExerciseLibrary() {
           <Chip active={group === 'all'} onClick={() => setGroup('all')}>
             All muscles
           </Chip>
-          {GROUPS.map((g) => (
+          {categories.map((g) => (
             <Chip
-              key={g.id}
-              active={group === g.id}
-              onClick={() => setGroup(g.id)}
-              color={g.color}
+              key={g}
+              active={group === g}
+              onClick={() => setGroup(g)}
             >
-              {g.name}
+              {g}
             </Chip>
           ))}
         </div>
@@ -96,10 +110,18 @@ export function ExerciseLibrary() {
         </div>
       </div>
 
-      <p className="text-[12px] text-slate-500">
+      <div aria-label="Footage coverage" className="flex flex-wrap gap-2">
+        <Chip active={media==='all'} onClick={()=>setMedia('all')}>All previews</Chip>
+        <Chip active={media==='local'} onClick={()=>setMedia('local')}>Local videos · {EXERCISES.length-hostedCount}</Chip>
+        <Chip active={media==='hosted'} onClick={()=>setMedia('hosted')}>Online video guides · {hostedCount}</Chip>
+        <Chip active={media==='original'} onClick={()=>setMedia('original')}>Recently reviewed · {reviewedExercises.size}</Chip>
+      </div>
+      <p className="text-xs text-slate-400">Media credits and licences appear on each exercise. <a className="text-accent" href="https://ymove.app/exercise-api">Exercise video by Your Move</a> for selected clips. <a className="text-accent" href="https://repdb.co">Exercise data by RepDB (repdb.co)</a> for selected illustrations.</p>
+      <div className="preview-toolbar"><p className="text-[12px] text-slate-500">
         {results.length} {results.length === 1 ? 'exercise' : 'exercises'}
       </p>
 
+      <button type="button" onClick={()=>setAnimate(!animate)}>{animate?'Pause previews':'Play previews'}</button></div>
       {/* ---------- results ---------- */}
       {results.length === 0 ? (
         <p className="rounded-xl border border-line bg-panel p-6 text-center text-sm text-slate-400">
@@ -108,12 +130,9 @@ export function ExerciseLibrary() {
       ) : (
         <div className="grid gap-3 sm:grid-cols-2 xl:grid-cols-3 2xl:grid-cols-4">
           {results.map((ex) => (
-            <LibraryCard
-              key={ex.id}
-              ex={ex}
-              open={openId === ex.id}
-              onToggle={() => setOpenId(openId === ex.id ? null : ex.id)}
-            />
+            <a className="exercise-link" key={ex.id} href={'#/exercise/'+ex.id}>
+              <ExerciseAnimation exerciseId={ex.id} name={ex.name} animate={animate}/><small>{groupOf(ex)} · {footage[ex.id]?'Filmed':hostedDemos[ex.id]?.variant?'Video · seated variation':hostedDemos[ex.id]?'Video guide':previewLabel(ex.id)} · {ex.level}</small><h3>{ex.name}</h3><p>{ex.equipment}</p><span aria-hidden="true">↗</span>
+            </a>
           ))}
         </div>
       )}
@@ -136,6 +155,7 @@ function Chip({
     <button
       type="button"
       onClick={onClick}
+      aria-pressed={active}
       style={
         active && color
           ? { borderColor: color, backgroundColor: `${color}22`, color }
@@ -152,123 +172,28 @@ function Chip({
   )
 }
 
-function LibraryCard({
-  ex,
-  open,
-  onToggle,
-}: {
-  ex: Exercise
-  open: boolean
-  onToggle: () => void
-}) {
-  const g = groupOf(ex)
-  const color = GROUP_COLOR[g]
-  const alts = alternativesFor(ex)
-
-  return (
-    <article className="flex flex-col rounded-xl border border-line bg-panel">
-      <button
-        type="button"
-        onClick={onToggle}
-        className="flex gap-3 p-3 text-left"
-      >
-        <ExerciseAnimation
-          dbId={ex.dbId}
-          name={ex.name}
-          speed={1200}
-          interactive={false}
-          className="h-20 w-20 shrink-0 sm:h-24 sm:w-24"
-        />
-        <div className="min-w-0 flex-1">
-          <h3 className="text-[14px] font-semibold leading-tight text-slate-100">
-            {ex.name}
-          </h3>
-          <p className="mt-0.5 truncate text-[11px] text-slate-500">
-            {ex.equipment}
-          </p>
-          <div className="mt-1.5 flex flex-wrap gap-1">
-            <span
-              className="rounded px-1.5 py-0.5 text-[10px] font-medium capitalize"
-              style={{ backgroundColor: `${color}22`, color }}
-            >
-              {g}
-            </span>
-            <span className="rounded bg-panel2 px-1.5 py-0.5 text-[10px] capitalize text-slate-400">
-              {ex.equipmentType}
-            </span>
-            <span className="rounded bg-panel2 px-1.5 py-0.5 text-[10px] capitalize text-slate-400">
-              {ex.level}
-            </span>
-          </div>
-          <p className="mt-1.5 text-[11px] text-accent">
-            {open ? 'Hide details ▴' : 'Show details ▾'}
-          </p>
-        </div>
-      </button>
-
-      {open && (
-        <div className="space-y-3 border-t border-line p-3">
-          <ul className="space-y-1">
-            {ex.cues.map((c, i) => (
-              <li
-                key={i}
-                className="flex gap-2 text-[12.5px] leading-snug text-slate-300"
-              >
-                <span className="shrink-0 text-accent">›</span>
-                <span>{c}</span>
-              </li>
-            ))}
-          </ul>
-
-          <div className="rounded border border-warn/30 bg-warn/5 p-2">
-            <p className="mb-0.5 text-[10px] font-semibold uppercase tracking-wider text-warn">
-              Common mistake
-            </p>
-            <p className="text-[12px] leading-snug text-slate-300">
-              {ex.mistake}
-            </p>
-          </div>
-
-          <MuscleEmphasis primary={ex.primary} secondary={ex.secondary} />
-
-          {alts.length > 0 && (
-            <div>
-              <h4 className="mb-1.5 text-[11px] font-semibold uppercase tracking-wider text-slate-400">
-                Alternatives
-              </h4>
-              <ul className="space-y-1">
-                {alts.map((a) => (
-                  <li
-                    key={a.id}
-                    className="flex items-center justify-between gap-2 rounded bg-panel2 px-2 py-1.5"
-                  >
-                    <span className="min-w-0 truncate text-[12px] text-slate-300">
-                      {a.name}
-                    </span>
-                    <a
-                      href={youtubeSearch(a.name)}
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      className="shrink-0 text-[11px] text-slate-500 hover:text-accent"
-                    >
-                      ▶
-                    </a>
-                  </li>
-                ))}
-              </ul>
-            </div>
-          )}
-
-          <a
-            href={youtubeSearch(ex.name)}
-            target="_blank"
-            rel="noopener noreferrer"
-            className="block rounded-lg border border-line py-2 text-center text-[12.5px] text-slate-400 transition-colors hover:text-accent"
-          >
-            ▶ Watch a real demonstration
-          </a>
-        </div>
-      )}
-    </article>
-  )
+export function ExerciseDetails({ ex }: { ex: Exercise }) {
+  const hosted = hostedDemos[ex.id]
+  const credit=footage[ex.id]
+  const media = movementMedia[ex.id]
+  return <><a className="back-link" href="#/library">← Exercise library</a>
+    <PageTitle title={ex.name} subtitle={[ex.equipment,ex.level,groupOf(ex)].join(' · ')}/>
+    <div className="pair detail">
+      <div><ExerciseAnimation key={ex.id} className="demo" showPlayer exerciseId={ex.id} name={ex.name}/>{credit ? <div className="mt-2 text-xs leading-relaxed text-slate-400">
+        <a className="text-accent" href={credit.url} target="_blank" rel="noreferrer">{credit.source==='Your Move'?'Exercise video by Your Move':credit.author+' · '+credit.source}</a>
+        {' · '}<a className="underline" href={credit.terms} target="_blank" rel="noreferrer">{credit.license}</a>
+        {credit.edited && <p>Silent preview excerpt, resized for playback. The linked licence applies to this video.</p>}
+        {credit.source==='DVIDS' && <p>The appearance of U.S. Department of War (DoW) visual information does not imply or constitute DoW endorsement.</p>}
+      </div> : hosted ? <div className="mt-2 text-xs leading-relaxed text-slate-400">
+        <a className="text-accent" target="_blank" rel="noreferrer" href={'https://www.youtube.com/watch?v=' + hosted.videoId}>Watch on YouTube · {hosted.creator} ↗</a>
+        {hosted.variant && <p>{hosted.variant}</p>}
+      </div> : media ? <div className="mt-2 text-xs leading-relaxed text-slate-400">
+        {previewLabel(ex.id)} · <a className="text-accent" href={media.url}>{media.source}</a>
+        {' · '}<a className="underline" href={media.terms}>{media.license}</a>
+        {media.kind === 'gif' && <p>Source poses resized and sequenced into a loop under the linked licence.</p>}
+      </div> : <p className="mt-2 text-xs text-slate-400">Original GIF · Still seeking matching media</p>}</div>
+      <section className="sheet"><small>Starting prescription</small><p>{dose(startingBlock(ex))} · Rest {startingBlock(ex).rest}</p><p>{ex.note ?? (ex.name + " trains " + ex.primary.map(p=>MUSCLE_BY_ID[p.muscle].short).join(", ") + ".")}</p><small>Technique</small><h2>How to perform</h2><ol>{ex.cues.map(c=><li key={c}>{c}</li>)}</ol><h3>Common mistake</h3><p>{ex.mistake}</p><a target="_blank" rel="noreferrer" href={hosted ? "https://www.youtube.com/watch?v=" + hosted.videoId : youtubeSearch(ex.name)}>Watch a demonstration ↗</a></section>
+      <section className="sheet"><small>Anatomy</small><h2>Muscle emphasis</h2><MuscleMap primary={ex.primary} secondary={ex.secondary}/><MuscleEmphasis primary={ex.primary} secondary={ex.secondary}/></section>
+      <section className="sheet"><small>Substitutions</small><h2>Alternatives</h2>{alternativesFor(ex).map(a=><a className="alternative" key={a.id} href={'#/exercise/'+a.id}>{a.name} →</a>)}</section>
+    </div></>
 }
