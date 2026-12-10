@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
+import { AdminManagement } from './AdminManagement'
 import { PageTitle } from './TrainingWorkspace'
 
 type Area = 'admin' | 'customer'
@@ -7,7 +8,7 @@ type User = { email: string; role: 'admin' | 'trainer' | 'customer' }
 const workspace = { admin: 'Super Admin Dashboard', trainer: 'Trainer Dashboard', customer: 'Customer Dashboard' }
 const roles = { admin: 'Super Admin', trainer: 'Gym Trainer', customer: 'Customer' }
 const scope = {
-  admin: 'Platform access. Customer management and global settings will be added in a later phase.',
+  admin: 'Manage accounts, trainer assignments and programme visibility.',
   trainer: 'Trainer access. Assigned customers and their plans will appear here when those features are available.',
   customer: 'View the programmes assigned to your account.',
 }
@@ -68,7 +69,7 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
     }
   }
 
-  return <div className="pilot-access">
+  return <div className={user?.role === 'admin' && dashboard ? 'admin-workspace' : 'pilot-access'}>
     <PageTitle title={dashboard ? (user ? workspace[user.role] : 'Workspace access') : loginTitle}
       subtitle={dashboard ? '' : area === 'admin' ? 'For administrators and gym trainers.' : 'For registered customers.'}/>
     <section className="sheet">
@@ -87,5 +88,6 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
           <a href={area === 'admin' ? '#/customer-login' : '#/admin-login'}>{area === 'admin' ? 'User Login' : 'Admin Login'}</a>
         </form>}
     </section>
+    {dashboard && user?.role === 'admin' && <AdminManagement/>}
   </div>
 }

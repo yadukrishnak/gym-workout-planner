@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Dashboard } from './components/Dashboard'
 import { ExerciseLibrary, ExerciseDetails } from './components/ExerciseLibrary'
 import { GuideView } from './components/GuideView'
+import { AcceptInvitation } from './components/AcceptInvitation'
 import { PilotAccess } from './components/PilotAccess'
 import { PrivatePlans } from './components/PrivatePlans'
 import { ProgramView } from './components/ProgramView'
@@ -60,7 +61,8 @@ export default function App() {
     </aside>
     <div className="stage"><header className="topbar"><span>Workspace <b>/</b> <strong>{label}</strong></span><a className="avatar" href="#/settings" aria-label="Profile settings">{prefs.name.trim().slice(0,1).toUpperCase()||'◎'}</a></header>
     <main id="main-content" tabIndex={-1} key={path}>
-    {route==='admin-login' || route==='admin-workspace' ? <PilotAccess area="admin" dashboard={route==='admin-workspace'}/> :
+    {route==='accept-invite' && id ? <AcceptInvitation token={id}/> :
+     route==='admin-login' || route==='admin-workspace' ? <PilotAccess area="admin" dashboard={route==='admin-workspace'}/> :
      route==='customer-login' || route==='customer-workspace' ? <PilotAccess area="customer" dashboard={route==='customer-workspace'}/> :
      route==='' ? <Overview prefs={prefs} program={program} store={store}/> :
      route==='programmes' ? <><section className="sheet routine-hub"><div><small>Routine planner</small><h2>My routines</h2><p>Build your own week or customise a programme below.</p></div><a className="action" href="#/builder">Create routine ↗</a>{routines.map(p=><div className="routine-item" key={p.id}><a href={'#/program/'+p.id}>{p.name} →</a><a href={'#/builder/'+p.id}>Edit routine</a></div>)}</section><Dashboard onOpen={id=>{window.location.hash='/program/'+id}}/></> :

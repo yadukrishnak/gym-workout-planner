@@ -5,8 +5,19 @@ const derive = promisify(scrypt)
 const sessionMs = 8 * 60 * 60 * 1000
 const cookieName = 'formline_session'
 const allowedRoles = { admin: ['admin', 'trainer'], customer: ['customer'] }
-const digest = value => createHash('sha256').update(value).digest('hex')
+export const digest = value => createHash('sha256').update(value).digest('hex')
 const dummyHash = '0'.repeat(32) + ':' + '0'.repeat(128)
+
+export function normalizeEmail(value) {
+  if (typeof value !== 'string') return ''
+  const email = value.trim().toLowerCase()
+  return email.length <= 254 && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) ? email : ''
+}
+
+export function pilotOrigins() {
+  return [process.env.AUTH_ORIGIN, process.env.VERCEL_URL && 'https://' + process.env.VERCEL_URL,
+    process.env.VERCEL_BRANCH_URL && 'https://' + process.env.VERCEL_BRANCH_URL].filter(Boolean)
+}
 
 export async function hashPassword(password, salt = randomBytes(16).toString('hex')) {
   const key = await derive(password, salt, 64)
@@ -29,10 +40,10 @@ export async function getSessionUser(req, getStore) {
   const store = await getStore()
   const session = await store.findSession(digest(token), new Date())
   const user = session && await store.findUser(session.email)
-  return user?.active ? user : null
+  return user?.active && (user.sessionVersion ?? 0) === (session.sessionVersion ?? 0) ? user : null
 }
 
-async function readJson(req) {
+export async function readJson(req) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new Error('Content type')
   // Vercel may provide an already parsed body.
   if (req.body !== undefined) {
@@ -80,14 +91,25 @@ export function createAuthHandler(getStore, { origins, secure = true }) {
         res.setHeader('Set-Cookie', cookie('', 0))
         return send(200, { user: null })
       }
-      const email = typeof body.email === 'string' ? body.email.trim().toLowerCase() : ''
+      const email = normalizeEmail(body.email)
       const password = body.password
-      if (body.action !== 'login' || typeof body.area !== 'string' || !Object.hasOwn(allowedRoles, body.area) || email.length > 254 ||
-          !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email) || typeof password !== 'string' ||
-          !password || Buffer.byteLength(password) > 256) return send(400, { error: 'Invalid sign-in request.' })
-      const store = await getStore()
+      const validPassword = typeof password === 'string' && password && Buffer.byteLength(password) <= 256
       const now = Date.now()
       const ip = secure ? (req.headers['x-vercel-forwarded-for'] || req.socket.remoteAddress) : req.socket.remoteAddress
+      if (body.action === 'accept-invitation') {
+        if (!validPassword || password.length < 14 || typeof body.invitation !== 'string' || !/^[0-9a-f]{64}$/.test(body.invitation)) {
+          return send(400, { error: 'Use a valid invitation and a password of at least 14 characters.' })
+        }
+        const store = await getStore()
+        if (!await store.allowAttempt('invite-ip:' + digest(ip || 'unknown'), now, 30)) {
+          return send(429, { error: 'Too many attempts. Try again later.' })
+        }
+        const accepted = await store.acceptInvitation(digest(body.invitation), await hashPassword(password), new Date())
+        return accepted ? send(200, { ok: true }) : send(400, { error: 'This invitation is expired or has already been used.' })
+      }
+      if (body.action !== 'login' || typeof body.area !== 'string' || !Object.hasOwn(allowedRoles, body.area) ||
+          !email || !validPassword) return send(400, { error: 'Invalid sign-in request.' })
+      const store = await getStore()
       const sourceAllowed = await store.allowAttempt('ip:' + digest(ip || 'unknown'), now, 60)
       const accountAllowed = sourceAllowed && await store.allowAttempt('email:' + digest(email), now, 10)
       if (!accountAllowed) return send(429, { error: 'Too many sign-in attempts. Try again later.' })
@@ -97,7 +119,7 @@ export function createAuthHandler(getStore, { origins, secure = true }) {
         return send(401, { error: 'Sign-in failed. Check your details and login page.' })
       }
       const session = randomBytes(32).toString('hex')
-      await store.createSession({ _id: digest(session), email, expiresAt: new Date(now + sessionMs) })
+      await store.createSession({ _id: digest(session), email, sessionVersion: user.sessionVersion ?? 0, expiresAt: new Date(now + sessionMs) })
       if (token) await store.deleteSession(digest(token))
       res.setHeader('Set-Cookie', cookie(session, sessionMs / 1000))
       return send(200, { user: profile(user) })
