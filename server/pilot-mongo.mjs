@@ -1,0 +1,44 @@
+import { MongoClient } from 'mongodb'
+
+let connection
+export function getPilotDatabase() {
+  if (!connection) {
+    const uri = process.env.MONGODB_URI
+    const name = process.env.MONGODB_DB
+    if (!uri || !name) throw new Error('MongoDB configuration is missing')
+    const client = new MongoClient(uri, { maxPoolSize: 5, serverSelectionTimeoutMS: 4000 })
+    connection = client.connect().then(() => client.db(name)).catch(async error => {
+      connection = undefined
+      await client.close().catch(() => {})
+      throw error
+    })
+  }
+  return connection
+}
+
+export async function getPilotStore() {
+  const db = await getPilotDatabase()
+  const users = db.collection('users')
+  const sessions = db.collection('sessions')
+  const attempts = db.collection('authAttempts')
+  return {
+    findUser: email => users.findOne({ _id: email }),
+    findSession: (_id, now) => sessions.findOne({ _id, expiresAt: { $gt: now } }),
+    createSession: session => sessions.insertOne(session),
+    deleteSession: _id => sessions.deleteOne({ _id }),
+    async allowAttempt(key, now, max) {
+      const windowMs = 15 * 60 * 1000
+      const bucket = Math.floor(now / windowMs)
+      const filter = { _id: key + ':' + bucket }
+      const update = { $inc: { count: 1 }, $setOnInsert: { expiresAt: new Date((bucket + 1) * windowMs) } }
+      let row
+      try {
+        row = await attempts.findOneAndUpdate(filter, update, { upsert: true, returnDocument: 'after' })
+      } catch (error) {
+        if (error.code !== 11000) throw error
+        row = await attempts.findOneAndUpdate(filter, update, { returnDocument: 'after' })
+      }
+      return row.count <= max
+    },
+  }
+}

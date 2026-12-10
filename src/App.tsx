@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react'
 import { Dashboard } from './components/Dashboard'
 import { ExerciseLibrary, ExerciseDetails } from './components/ExerciseLibrary'
 import { GuideView } from './components/GuideView'
+import { PilotAccess } from './components/PilotAccess'
 import { PersonalGate } from './components/PersonalGate'
 import { ProgramView } from './components/ProgramView'
 import { Overview, Calendar, Settings } from './components/TrainingWorkspace'
@@ -54,11 +55,14 @@ export default function App() {
   return <div className="studio"><a className="skip" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a>
     <aside className={'rail'+(menu?' expanded':'')}><div className="brand-row"><a href="#/" className="brand" onClick={()=>setMenu(false)}><span className="mark" aria-hidden="true">Ⅲ</span> Formline</a><button className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?'Close ✕':'Menu ☰'}</button></div>
       <nav id="navigation" aria-label="Main navigation">{nav.map(([key,title,icon])=><a key={key} href={'#/'+key} onClick={()=>setMenu(false)} aria-current={active===key?'page':undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>{title}</a>)}</nav>
+      <div className="pilot-links"><a href="#/admin-login">Admin Login</a><a href="#/customer-login">User Login</a></div>
       <div className="rail-foot"><i/> Local workspace</div>
     </aside>
     <div className="stage"><header className="topbar"><span>Workspace <b>/</b> <strong>{label}</strong></span><a className="avatar" href="#/settings" aria-label="Profile settings">{prefs.name.trim().slice(0,1).toUpperCase()||'◎'}</a></header>
     <main id="main-content" tabIndex={-1} key={path}>
-    {route==='' ? <Overview prefs={prefs} program={program} store={store}/> :
+    {route==='admin-login' || route==='admin-workspace' ? <PilotAccess area="admin" dashboard={route==='admin-workspace'}/> :
+     route==='customer-login' || route==='customer-workspace' ? <PilotAccess area="customer" dashboard={route==='customer-workspace'}/> :
+     route==='' ? <Overview prefs={prefs} program={program} store={store}/> :
      route==='programmes' ? <><section className="sheet routine-hub"><div><small>Routine planner</small><h2>My routines</h2><p>Build your own week or customise a programme below.</p></div><a className="action" href="#/builder">Create routine ↗</a>{routines.map(p=><div className="routine-item" key={p.id}><a href={'#/program/'+p.id}>{p.name} →</a><a href={'#/builder/'+p.id}>Edit routine</a></div>)}</section><Dashboard onOpen={id=>{window.location.hash='/program/'+id}}/></> :
      route==='builder' && (!id || selected) ? <RoutineEditor source={selected} editing={routines.some(p=>p.id===id)} onSaved={programId=>{savePrefs({...prefs,programId});window.location.hash='/program/'+programId}}/> :
      route==='workout' && workout ? <WorkoutView w={workout} legacy={store}/> :

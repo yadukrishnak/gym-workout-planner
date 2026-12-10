@@ -57,3 +57,11 @@ body{background:#101210;color:#f4f5ef;font-family:Inter,"Segoe UI",Arial,sans-se
 .exercise-media.hosted-demo{background:#111;aspect-ratio:16/9}
 .hosted-demo iframe{width:100%;height:100%;display:block;border:0}
 .hosted-demo img{object-fit:cover}
+
+.pilot-links{display:flex;flex-wrap:wrap;gap:12px;padding:12px;color:#b2cc92;font-size:.8rem}
+.pilot-access{max-width:620px}
+.pilot-form{display:grid;gap:16px}
+.pilot-form label{display:grid;gap:6px}
+.pilot-form input{padding:10px 12px;border:1px solid #65725d;border-radius:6px;background:#151a15;color:#f4f7ef}
+.pilot-form .action{justify-self:start}
+.pilot-alert{color:#f8bfad;margin-bottom:12px}
