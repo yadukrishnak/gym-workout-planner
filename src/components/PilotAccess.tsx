@@ -9,7 +9,7 @@ const roles = { admin: 'Super Admin', trainer: 'Gym Trainer', customer: 'Custome
 const scope = {
   admin: 'Platform access. Customer management and global settings will be added in a later phase.',
   trainer: 'Trainer access. Assigned customers and their plans will appear here when those features are available.',
-  customer: 'Customer access. Published plans assigned to this account will appear here when those features are available.',
+  customer: 'View the programmes assigned to your account.',
 }
 
 async function request(body?: object, area?: Area) {
@@ -45,7 +45,9 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
     setMessage('')
     try {
       await request({ action: 'login', area, email: data.get('email'), password: data.get('password') })
-      window.location.hash = '/' + area + '-workspace'
+      const destination = new URLSearchParams(window.location.hash.split('?')[1]).get('next')
+      window.location.hash = area === 'customer' && destination && /^\/plans(?:\/[a-z0-9-]+)?$/.test(destination)
+        ? destination : '/' + area + '-workspace'
     } catch (error) {
       setMessage(error instanceof Error ? error.message : 'Sign-in unavailable.')
     } finally {
@@ -75,6 +77,7 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
         <small>{roles[user.role]}</small>
         <h2>{user.email}</h2>
         <p>{scope[user.role]}</p>
+        {user.role === 'customer' && <p><a href="#/plans">View personal programmes →</a></p>}
         <button className="action" onClick={signOut} disabled={busy}>Sign out</button>
       </> : busy ? <p role="status">Checking access…</p> : <a href={loginPath}>Go to {loginTitle}</a> :
         <form className="pilot-form" onSubmit={signIn}>

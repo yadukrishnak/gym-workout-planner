@@ -21,7 +21,15 @@ export async function getPilotStore() {
   const users = db.collection('users')
   const sessions = db.collection('sessions')
   const attempts = db.collection('authAttempts')
+  const plans = db.collection('assignedPlans')
+  const published = customerEmail => ({ customerEmail, status: 'published' })
   return {
+    listAssignedPlans: customerEmail => plans.find(published(customerEmail), {
+      projection: { _id: 0, planId: 1, 'program.name': 1, 'program.tagline': 1 },
+    }).sort({ planId: 1 }).toArray(),
+    findAssignedPlan: (customerEmail, planId) => plans.findOne({ ...published(customerEmail), planId }, {
+      projection: { _id: 0, program: 1, notes: 1 },
+    }),
     findUser: email => users.findOne({ _id: email }),
     findSession: (_id, now) => sessions.findOne({ _id, expiresAt: { $gt: now } }),
     createSession: session => sessions.insertOne(session),

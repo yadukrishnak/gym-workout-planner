@@ -1,5 +1,7 @@
 import { createServer } from 'vite'
 import { createAuthHandler, hashPassword } from '../server/pilot-auth.mjs'
+import { createPlansHandler } from '../server/pilot-plans.mjs'
+import { pilotDemoPlans } from './pilot-demo-plans.mjs'
 import { getPilotStore } from '../server/pilot-mongo.mjs'
 
 const port = Number(process.env.PILOT_PORT || 4197)
@@ -15,7 +17,15 @@ for (const role of roles) {
   users.set(email, { email, role, active: true, passwordHash: await hashPassword(password) })
 }
 
+const matchingPlans = email => pilotDemoPlans.filter(plan => plan.customerEmail === email && plan.status === 'published')
 const fixtures = {
+  listAssignedPlans: email => matchingPlans(email).map(({ planId, program }) => ({
+    planId, program: { name: program.name, tagline: program.tagline },
+  })),
+  findAssignedPlan: (email, id) => {
+    const plan = matchingPlans(email).find(({ planId }) => planId === id)
+    return plan && { program: plan.program, notes: plan.notes }
+  },
   findUser: email => users.get(email),
   findSession: (id, now) => {
     const session = sessions.get(id)
@@ -33,14 +43,17 @@ const fixtures = {
 }
 const getStore = process.env.MONGODB_URI ? getPilotStore : async () => fixtures
 const handler = createAuthHandler(getStore, { origins: [origin], secure: false })
+const plans = createPlansHandler(getStore)
 const server = await createServer({
   server: { host: '127.0.0.1', port, strictPort: true },
   plugins: [{
     name: 'formline-local-pilot-api',
     configureServer(vite) {
       vite.middlewares.use((req, res, next) => {
-        if (new URL(req.url, origin).pathname !== '/api/auth') return next()
-        void handler(req, res)
+        const route = new URL(req.url, origin).pathname
+        if (route === '/api/auth') return void handler(req, res)
+        if (route === '/api/plans') return void plans(req, res)
+        next()
       })
     },
   }],

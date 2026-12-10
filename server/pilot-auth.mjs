@@ -23,6 +23,15 @@ const mayEnter = (area, role) => Object.hasOwn(allowedRoles, area) && allowedRol
 const profile = ({ email, role }) => ({ email, role })
 const sessionToken = req => /(?:^|;\s*)formline_session=([0-9a-f]{64})(?:;|$)/.exec(req.headers.cookie || '')?.[1]
 
+export async function getSessionUser(req, getStore) {
+  const token = sessionToken(req)
+  if (!token) return null
+  const store = await getStore()
+  const session = await store.findSession(digest(token), new Date())
+  const user = session && await store.findUser(session.email)
+  return user?.active ? user : null
+}
+
 async function readJson(req) {
   if (!/^application\/json(?:;|$)/i.test(req.headers['content-type'] || '')) throw new Error('Content type')
   // Vercel may provide an already parsed body.
@@ -52,11 +61,8 @@ export function createAuthHandler(getStore, { origins, secure = true }) {
     const token = sessionToken(req)
     try {
       if (req.method === 'GET') {
-        if (!token) return send(401, { error: 'Sign in to continue.' })
-        const store = await getStore()
-        const session = await store.findSession(digest(token), new Date())
-        const user = session && await store.findUser(session.email)
-        if (!user?.active) return send(401, { error: 'Sign in to continue.' })
+        const user = await getSessionUser(req, getStore)
+        if (!user) return send(401, { error: 'Sign in to continue.' })
         const area = query.get('area')
         if (area && !mayEnter(area, user.role)) return send(403, { error: 'This account cannot open this workspace.' })
         return send(200, { user: profile(user) })

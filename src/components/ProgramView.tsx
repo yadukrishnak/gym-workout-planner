@@ -7,6 +7,8 @@ import { EXERCISE_BY_ID } from '../data/exercises'
 import { dose } from '../data/exercisePlanning'
 
 interface Props {
+  readOnly?: boolean
+  backLabel?: string
   initialDate?: string
   initialDay?: string
   program: Program
@@ -22,6 +24,8 @@ export function ProgramView({
   program,
   initialDay,
   initialDate,
+  readOnly = false,
+  backLabel = 'All programmes',
   onBack,
 }: Props) {
   const [tab, setTab] = useState<Tab>(() => initialDay && program.days.some(d => d.id === initialDay)
@@ -43,7 +47,7 @@ export function ProgramView({
         onClick={onBack}
         className="mb-3 text-[13px] text-slate-500 transition-colors hover:text-accent"
       >
-        ← All programmes
+        ← {backLabel}
       </button>
 
       <h1 className="text-xl font-bold leading-tight text-slate-50 sm:text-2xl xl:text-3xl">
@@ -139,7 +143,7 @@ export function ProgramView({
               )}
             </div>
 
-            <SessionStart key={day.id} program={program} day={day} date={initialDate}/>
+            {!readOnly && <SessionStart key={day.id} program={program} day={day} date={initialDate}/>}
             <div className="section-head"><h2>Session plan</h2></div>
             <div className="history">{day.blocks.map((b,i)=><div key={i}><a href={'#/exercise/'+b.exerciseId}>{EXERCISE_BY_ID[b.exerciseId].name} →</a><p>{dose(b)} · Rest {b.rest}</p>{b.note && <p>{b.note}</p>}</div>)}</div>
             <div className="mt-5 rounded-xl border border-line bg-panel p-4">

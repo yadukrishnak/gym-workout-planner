@@ -3,7 +3,7 @@ import { Dashboard } from './components/Dashboard'
 import { ExerciseLibrary, ExerciseDetails } from './components/ExerciseLibrary'
 import { GuideView } from './components/GuideView'
 import { PilotAccess } from './components/PilotAccess'
-import { PersonalGate } from './components/PersonalGate'
+import { PrivatePlans } from './components/PrivatePlans'
 import { ProgramView } from './components/ProgramView'
 import { Overview, Calendar, Settings } from './components/TrainingWorkspace'
 import { readPreferences, type Preferences } from './lib/preferences'
@@ -44,8 +44,8 @@ export default function App() {
   }
   const {routines,workouts}=usePlanner()
   const programmes=[...PROGRAMS,...routines]
-  const [route,id,day,date] = path.split('/')
-  const active = route==='exercise'?'library':['program','builder','routines'].includes(route)?'programmes':route==='workout'?'progress':route==='yadu'?'settings':route
+  const [route,id,day,date] = path.split('?')[0].split('/')
+  const active = route==='exercise'?'library':['program','builder','routines'].includes(route)?'programmes':route==='workout'?'progress':['yadu','plans'].includes(route)?'settings':route
   const label = nav.find(([key])=>key===active)?.[1] ?? 'Overview'
   const program = programmes.find(p=>p.id===prefs.programId) ?? PROGRAMS[0]
   const selected = programmes.find(p=>p.id===id)
@@ -55,7 +55,7 @@ export default function App() {
   return <div className="studio"><a className="skip" href="#main-content" onClick={e=>{e.preventDefault();document.getElementById('main-content')?.focus()}}>Skip to content</a>
     <aside className={'rail'+(menu?' expanded':'')}><div className="brand-row"><a href="#/" className="brand" onClick={()=>setMenu(false)}><span className="mark" aria-hidden="true">Ⅲ</span> Formline</a><button className="menu-toggle" aria-expanded={menu} aria-controls="navigation" onClick={()=>setMenu(!menu)}>{menu?'Close ✕':'Menu ☰'}</button></div>
       <nav id="navigation" aria-label="Main navigation">{nav.map(([key,title,icon])=><a key={key} href={'#/'+key} onClick={()=>setMenu(false)} aria-current={active===key?'page':undefined}><svg viewBox="0 0 24 24" aria-hidden="true"><path d={icon}/></svg>{title}</a>)}</nav>
-      <div className="pilot-links"><a href="#/admin-login">Admin Login</a><a href="#/customer-login">User Login</a></div>
+      <div className="pilot-links"><a href="#/admin-login">Admin Login</a><a href="#/customer-login">User Login</a><a href="#/plans">Personal programmes</a></div>
       <div className="rail-foot"><i/> Local workspace</div>
     </aside>
     <div className="stage"><header className="topbar"><span>Workspace <b>/</b> <strong>{label}</strong></span><a className="avatar" href="#/settings" aria-label="Profile settings">{prefs.name.trim().slice(0,1).toUpperCase()||'◎'}</a></header>
@@ -70,7 +70,7 @@ export default function App() {
      route==='schedule' ? <Calendar program={program} monday={prefs.monday}/> :
      route==='library' ? <ExerciseLibrary/> : route==='exercise' && exercise ? <ExerciseDetails ex={exercise}/> :
      route==='progress' ? <SessionHistory legacy={store}/> : route==='settings' ? <Settings programmes={programmes} prefs={{...prefs,programId:program.id}} save={savePrefs}/> :
-     route==='guide' ? <GuideView/> : route==='yadu' ? <PersonalGate {...viewProps}/> :
+     route==='guide' ? <GuideView/> : (route==='plans' || route==='yadu') ? <PrivatePlans planId={route==='plans' ? id : undefined} {...viewProps}/> :
      <section className="sheet"><h1>Page unavailable</h1><a href="#/">Return to overview →</a></section>}
     </main><footer>Formline <span>Workout Planner · General training information</span></footer></div></div>
 }

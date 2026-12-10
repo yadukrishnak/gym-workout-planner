@@ -78,5 +78,5 @@ export function Settings({ programmes, prefs, save }: { programmes:Program[]; pr
   <label>Display name<input maxLength={60} value={draft.name} placeholder="Your name" onChange={e=>setDraft({...draft,name:e.target.value})}/></label>
   <label>Current programme<select value={draft.programId} onChange={e=>setDraft({...draft,programId:e.target.value})}>{programmes.map(p=><option key={p.id} value={p.id}>{p.name}</option>)}</select></label>
   <label>First day of week<select value={draft.monday?'Monday':'Sunday'} onChange={e=>setDraft({...draft,monday:e.target.value==='Monday'})}><option>Monday</option><option>Sunday</option></select></label>
-  <button className="action">Save preferences</button><output aria-live="polite">{message}</output></form><a className="private-link" href="#/yadu">Open personal plan →</a></>
+  <button className="action">Save preferences</button><output aria-live="polite">{message}</output></form><a className="private-link" href="#/plans">Personal programmes →</a></>
 }
