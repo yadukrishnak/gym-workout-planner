@@ -6,6 +6,7 @@ import type { PlanVersion, RecordedWorkout, WorkoutWorkspace } from '../data/ass
 import type { Day } from '../types'
 import { dayName, periodBounds, scheduledVersion, shiftDate } from '../lib/workoutReports'
 import { AssignedExercisePreview, exerciseName } from './AssignedPlanEditor'
+import { WorkoutSpotlight } from './WorkoutSpotlight'
 import { WorkoutReports } from './WorkoutReports'
 
 export function CustomerWorkoutDashboard() {
@@ -24,16 +25,12 @@ export function CustomerWorkoutDashboard() {
   const record=data.sessions.find(log=>log.date===date)
   const snapshot=record?data.versions.find(version=>version._id===record.versionId):scheduledVersion(data.versions,date)
   const day=snapshot?.program.days.find(day=>day.weekday===dayName(date))
-  const upcoming=data.programmes.filter(plan=>!plan.endDate||plan.endDate>=today)
-  return <div className="admin-management">
-    <section className="sheet dashboard-plan">
-      <h2>Welcome{data.members[0]?.name?', '+data.members[0].name:''}</h2>
-      <p>Trainer: {data.trainer?.name||data.trainer?.email||'Awaiting assignment'}</p>
-      <h3>Your workout plan</h3>
-      {upcoming.length ? <ul>{upcoming.map(plan=><li key={plan.planId}><a href={'#/plans/'+plan.planId}>{plan.program.name}</a>
-        {plan.startDate&&plan.startDate>today?' · Starts '+plan.startDate:''}</li>)}</ul>:<p>No active workout plan has been assigned.</p>}
-      <a className="role-link" href="#/plans">All assigned programmes</a>
-    </section>
+  return <div className="admin-management customer-workouts">
+    <WorkoutSpotlight data={data} today={today} onOpen={nextDate => {
+      setDate(nextDate)
+      document.getElementById('customer-schedule')?.scrollIntoView()
+    }}/>
+    <p className="coach-credit">Trainer: {data.trainer?.name||data.trainer?.email||'Awaiting assignment'}</p>
     <section id="customer-schedule" className="sheet dashboard-section">
       <div className="section-head"><h2>Weekly schedule</h2><div className="assigned-actions">
         <button type="button" onClick={()=>setDate(shiftDate(date,-7))}>Previous week</button>
@@ -47,9 +44,11 @@ export function CustomerWorkoutDashboard() {
         return <button type="button" aria-label={dayName(iso)+' '+iso+' '+(existing?.complete?'Completed':existing?.title||name||'Rest')} aria-pressed={iso===date} key={iso} onClick={()=>setDate(iso)}>
           {dayName(iso).slice(0,3)} {iso.slice(8)}<small>{existing?.complete?'Completed':existing?.title||name||'Rest'}</small></button>
       })}</div>
+      <div className="dashboard-reveal workout-day-detail" key={date}>
       <h3>{date===today?"Today's workout":dayName(date)+' · '+date}</h3>
       {snapshot&&day?<WorkoutRecorder key={date+snapshot._id+(record?.updatedAt??'')} snapshot={snapshot} day={day}
         date={date} today={today} record={record} onSaved={reload}/>:<p>No workout is scheduled for this day.</p>}
+      </div>
     </section>
     <WorkoutReports data={data} customer={data.members[0]?.email} sectionId="customer-progress"/>
   </div>
@@ -104,7 +103,10 @@ function WorkoutRecorder({snapshot,day,date,today,record,onSaved}:{snapshot:Plan
         {!readOnly||record?<label className="switch"><input type="checkbox" checked={entry.done} onChange={e=>update(i,{done:e.target.checked})}/> Exercise complete</label>:null}
       </fieldset>
     })}
-    {record?.complete&&<p role="status">Workout completed.</p>}
+    {record?.complete&&<p role="status" className="workout-complete">
+      <svg aria-hidden="true" viewBox="0 0 24 24" width="24" height="24"><path d="m5 12 4 4L19 6" fill="none" stroke="currentColor" strokeWidth="2.5" strokeLinecap="round" strokeLinejoin="round" pathLength="1"/></svg>
+      Workout completed.
+    </p>}
     {!readOnly&&<div className="field-grid"><label>Workout minutes<input type="number" min={1} max={600} value={minutes} onChange={e=>setMinutes(e.target.value)}/></label>
       <label>Session notes<textarea maxLength={1000} value={notes} onChange={e=>setNotes(e.target.value)}/></label></div>}
     {readOnly&&record&&<p>{record.minutes?record.minutes+' minutes. ':''}{record.notes}</p>}

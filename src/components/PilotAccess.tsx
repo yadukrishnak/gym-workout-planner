@@ -80,7 +80,7 @@ export function PilotAccess({ area, dashboard }: { area: Area; dashboard: boolea
     const links = trainer
       ? [['Customers', 'trainer-customers'], ['Workout plans', 'trainer-plans'], ['Reports', 'trainer-reports']]
       : [['Schedule', 'customer-schedule'], ['Progress', 'customer-progress']]
-    return <div className="role-workspace">
+    return <div className="role-workspace activity-dashboard" data-workspace={trainer ? "trainer" : "customer"}>
       <header className="role-masthead">
         <div>
           <h1>{workspace[user.role]}</h1>

@@ -17,6 +17,7 @@ import { EXERCISE_BY_ID } from './data/exercises'
 import { loadLogs, saveLogs } from './lib/storage'
 import './workspace.css'
 import './planner.css'
+import './roleDashboard.css'
 
 const nav = [
   ['','Overview','M3 3h7v7H3z M14 3h7v7h-7z M3 14h7v7H3z M14 14h7v7h-7z'],
@@ -60,7 +61,7 @@ export default function App() {
   const programmes=[...PROGRAMS,...routines]
   const [route,id,day,date] = path.split('?')[0].split('/')
   const active = route==='exercise'?'library':['program','builder','routines'].includes(route)?'programmes':route==='workout'?'progress':['yadu','plans'].includes(route)?'settings':route
-  const label = nav.find(([key])=>key===active)?.[1] ?? 'Overview'
+  const label = route==='admin-workspace' ? 'Staff dashboard' : route==='customer-workspace' ? 'Customer dashboard' : nav.find(([key])=>key===active)?.[1] ?? 'Overview'
   const program = programmes.find(p=>p.id===prefs.programId) ?? PROGRAMS[0]
   const selected = programmes.find(p=>p.id===id)
   const workout=workouts.find(w=>w.id===id)

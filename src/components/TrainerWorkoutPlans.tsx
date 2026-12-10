@@ -9,7 +9,7 @@ import { WorkoutReports } from './WorkoutReports'
 import { dose } from '../data/exercisePlanning'
 
 const statusLabel = { draft: 'Draft', published: 'Assigned', paused: 'Paused', inactive: 'Inactive' }
-export function TrainerWorkoutPlans({ profile, rosterRevision }: { profile: string; rosterRevision: number }) {
+export function TrainerWorkoutPlans({ profile, rosterRevision, onOverview }: { profile: string; rosterRevision: number; onOverview: (data: WorkoutWorkspace) => void }) {
   const [data,setData]=useState<WorkoutWorkspace>()
   const [selected,setSelected]=useState('')
   const [editor,setEditor]=useState<AssignedPlan|'new'|null>(null)
@@ -24,6 +24,7 @@ export function TrainerWorkoutPlans({ profile, rosterRevision }: { profile: stri
     workoutRequest<WorkoutWorkspace>().then(result=>{if(active)setData(result)}).catch(reason=>{if(active)setError(reason.message)})
     return ()=>{active=false}
   },[rosterRevision])
+  useEffect(() => { if (data) onOverview(data) }, [data, onOverview])
   async function reload(){setData(await workoutRequest<WorkoutWorkspace>())}
   async function status(plan:AssignedPlan,next:string){
     if(!confirmPlanNavigation())return
@@ -53,8 +54,8 @@ export function TrainerWorkoutPlans({ profile, rosterRevision }: { profile: stri
   }
   if(!data)return <section className="sheet">{error?<p role="alert">{error}</p>:<p role="status">Loading workout plans…</p>}</section>
   return <>
-    <section className="sheet">
-      <h2>Trainer overview</h2>
+    <section className="sheet coach-roster-summary">
+      <h2>Customer and plan counts</h2>
       <dl className="workout-metrics">{Object.entries({
         Customers:data.members.length,Active:data.members.filter(x=>x.active).length,
         Inactive:data.members.filter(x=>!x.active&&!x.pending).length,

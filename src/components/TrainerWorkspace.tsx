@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import type { FormEvent } from 'react'
 import { confirmPlanNavigation } from '../lib/planDraftGuard'
+import type { WorkoutWorkspace } from '../data/assignedWorkouts'
+import { CoachWeek } from './CoachWeek'
 import { TrainerWorkoutPlans } from './TrainerWorkoutPlans'
 
 type Customer = {
@@ -36,6 +38,7 @@ export function TrainerWorkspace() {
   const [invitation, setInvitation] = useState('')
   const [busy, setBusy] = useState(false)
   const [revision, setRevision] = useState(0)
+  const [overview, setOverview] = useState<WorkoutWorkspace>()
 
   useEffect(() => {
     let active = true
@@ -74,7 +77,8 @@ export function TrainerWorkspace() {
   const customer = customers?.find(item => item.email === selected)
   const visible = customers?.filter(item => (filter==='all'||filter===(item.pending?'pending':item.active?'active':'inactive')) && (item.email + ' ' + (item.name ?? '')).toLowerCase().includes(query.trim().toLowerCase()))
 
-  return <div className="admin-management">
+  return <div className="admin-management coach-dashboard">
+    {overview && <CoachWeek data={overview}/>}
     {error && <p role="alert" className="pilot-alert">{error}</p>}
     {notice && <p role="status">{notice}</p>}
     {invitation && <section className="sheet">
@@ -104,7 +108,7 @@ export function TrainerWorkspace() {
           </li>)}</ul>
           {!visible?.length && <p>No customers match your search.</p>}
         </> : <p>Customers you invite or are assigned to you will appear here.</p>}
-        {customer && <section className="admin-account-detail" key={customer.email}>
+        {customer && <section className="admin-account-detail dashboard-reveal" key={customer.email}>
           <h3>{customer.email}</h3>
           <form className="pilot-form" onSubmit={event => {
             event.preventDefault()
@@ -136,7 +140,7 @@ export function TrainerWorkspace() {
           <button className="action" disabled={busy}>Create invitation</button>
         </form>
       </section>
-      <TrainerWorkoutPlans key={selected} profile={selected} rosterRevision={revision}/>
+      <TrainerWorkoutPlans key={selected} profile={selected} rosterRevision={revision} onOverview={setOverview}/>
     </> : !error && <p role="status">Loading customers…</p>}
   </div>
 }

@@ -1,0 +1,114 @@
+/* Formline training dashboards */
+.role-workspace.activity-dashboard {
+  --work-surface:#fffdf7; --work-border:#d1d6c7; --work-text:#192c23;
+  --work-muted:#435c4f; --work-accent:#20624c;
+  --court:#184635; --court-ink:#f8f9ed; --court-muted:#c6dbcd; --court-signal:#def587;
+  --dash-ease:cubic-bezier(.22,1,.36,1); --dash-fast:180ms; --dash-enter:360ms;
+  max-width:1120px; background:#f2f0e7; color:var(--work-text);
+  border-radius:24px; padding:clamp(16px,3vw,38px); color-scheme:light;
+}
+.activity-dashboard .role-masthead {padding-top:8px;padding-bottom:22px}
+.activity-dashboard .role-masthead h1 {font-size:clamp(1.88rem,4.9vw,3.65rem);font-weight:720}
+.activity-dashboard .role-masthead p {font-size:.92rem}
+.activity-dashboard .role-signout {border-color:#a8baad;background:transparent}
+.activity-dashboard .role-jump {margin:16px 0 22px;gap:7px}
+.activity-dashboard .role-jump button {background:transparent;border-color:#a8baad;border-radius:999px;padding-inline:15px}
+.activity-dashboard .role-jump button:hover,.activity-dashboard .role-signout:hover {background:#e0e9da;color:var(--work-text)}
+.activity-dashboard .sheet {box-shadow:none}
+.activity-dashboard .action {background:#21624d;color:#fff;border-color:#21624d;box-shadow:none}
+.activity-dashboard .action:hover {background:#164c3b;color:#fff}
+.activity-dashboard .alternative {color:#205b46;border-color:#afc3b4;background:#f4f7ee}
+.activity-dashboard .pilot-alert,.activity-dashboard p[role=alert] {color:#8b3224}
+.activity-dashboard .workout-metrics div {color:var(--work-text)}
+.activity-dashboard .admin-account-list button {background:#edf2e8;color:var(--work-text)}
+.activity-dashboard .admin-account-list button[aria-pressed=true] {background:#dcebdc;outline-color:#4c8267}
+.activity-dashboard .admin-account-list span,.activity-dashboard .admin-records time {color:var(--work-muted)}
+.activity-dashboard .admin-records li {border-color:var(--work-border)}
+.activity-dashboard .planner-form :is(input,select,textarea),
+.activity-dashboard .pilot-form :is(input,select,textarea),
+.activity-dashboard .admin-field :is(input,select),
+.activity-dashboard .admin-invite-link input,
+.activity-dashboard .section-head select {
+  background:#fffdf7;color:var(--work-text);border:1px solid #a9bbae;border-radius:8px;
+}
+.activity-dashboard .assigned-actions button:not(.action) {border-color:#a9bbae}
+.activity-dashboard .plan-draft-state {background:#fff1d8;color:#604517;border-color:#bd9861}
+.activity-dashboard .role-link,.activity-dashboard .assigned-preview a {color:#175940}
+.activity-dashboard :is(button,a,input,select,textarea,summary):focus-visible {outline-color:#205f47}
+.activity-dashboard :is(.role-jump button,.role-signout,.assigned-actions button,.routine-week button,.admin-account-list button) {
+  transition:background-color var(--dash-fast) ease,color var(--dash-fast) ease,border-color var(--dash-fast) ease,transform var(--dash-fast) var(--dash-ease);
+}
+.activity-dashboard :is(.role-jump button,.assigned-actions button,.routine-week button):active {transform:translateY(2px)}
+.activity-dashboard .routine-week button {color:var(--work-text);background:#edf2e8;border-color:#c3d2c3}
+.activity-dashboard .routine-week button[aria-pressed=true] {border-color:#256c50;color:#fff;background:#256c50}
+.activity-dashboard .routine-week button[aria-pressed=true] small {color:#f0f5ec}
+.activity-dashboard .routine-week button:hover:not([aria-pressed=true]) {background:#e2ebdf}
+.activity-dashboard .dashboard-reveal {animation:dash-panel-in var(--dash-enter) var(--dash-ease) both}
+.workout-day-detail {border-top:1px solid var(--work-border);margin-top:18px;padding-top:4px}
+.activity-dashboard .coach-credit {color:var(--work-muted);margin:-12px 0 0;font-size:.9rem;overflow-wrap:anywhere}
+.activity-dashboard .workout-complete {display:flex;align-items:center;gap:8px;color:#175940;font-weight:650}
+.workout-complete svg path {stroke-dasharray:1;animation:dash-check 420ms var(--dash-ease) both}
+
+.coach-week,.workout-spotlight {background:var(--court);color:var(--court-ink);border-radius:20px;overflow:hidden;min-width:0}
+.coach-week {padding:clamp(17px,3vw,29px);animation:dash-panel-in 460ms var(--dash-ease) both}
+.coach-week-heading {display:flex;justify-content:space-between;gap:12px;align-items:flex-start}
+.coach-week-heading h2,.spotlight-content h2 {margin:0;line-height:1.04;letter-spacing:-.035em;font-weight:720;text-wrap:balance}
+.coach-week-heading h2 {font-size:clamp(1.5rem,4vw,2.45rem)}
+.coach-week-heading p,.spotlight-content p {color:var(--court-muted);line-height:1.4;margin:8px 0 0;overflow-wrap:anywhere}
+.coach-week-score {display:grid;justify-items:end;gap:3px;flex-shrink:0;color:var(--court-muted)}
+.coach-week-score strong {font-size:clamp(1.4rem,4vw,2.35rem);line-height:1;color:var(--court-signal);font-variant-numeric:tabular-nums}
+.coach-week-score span {font-size:.76rem}
+.coach-plot {display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:clamp(4px,1.5vw,13px);margin:20px 0 14px}
+.coach-day {min-width:0;text-align:center;font-size:.78rem;color:var(--court-muted)}
+.coach-plot-lane {position:relative;height:clamp(66px,11vw,108px);border-bottom:1px solid #7f9c8b;margin-bottom:6px}
+.coach-bar {position:absolute;inset-inline:20%;bottom:0;height:var(--bar-height);border-radius:5px 5px 0 0;background:#7f9c8b;overflow:hidden;
+  transform-origin:bottom;animation:dash-bar-in 580ms var(--dash-ease) var(--bar-delay) both}
+.coach-bar-fill {position:absolute;inset-inline:0;bottom:0;background:var(--court-signal)}
+.coach-legend {display:flex;flex-wrap:wrap;gap:8px 15px;color:var(--court-muted);font-size:.8rem}
+.coach-legend span {display:inline-flex;align-items:center;gap:6px}
+.coach-legend i {inline-size:9px;block-size:9px;background:#7f9c8b;border-radius:2px}
+.coach-legend span:nth-child(2) i {background:var(--court-signal)}
+.workout-spotlight {display:grid;animation:dash-panel-in 460ms var(--dash-ease) both}
+.workout-spotlight.has-demo {grid-template-columns:minmax(0,1fr) minmax(0,1.08fr)}
+.spotlight-content {padding:clamp(18px,4vw,38px);display:flex;align-items:flex-start;flex-direction:column}
+.spotlight-content .spotlight-date {color:var(--court-signal);font-weight:650;margin:0 0 12px}
+.spotlight-content h2 {font-size:clamp(2rem,6.5vw,4.2rem);overflow-wrap:anywhere}
+.activity-dashboard .spotlight-content .action {background:var(--court-signal);color:#193429;border-color:var(--court-signal);min-height:48px;margin:19px 0 3px}
+.spotlight-content a {display:inline-flex;align-items:center;min-height:44px;color:var(--court-ink);text-decoration:underline;text-underline-offset:4px}
+.workout-spotlight :is(button,a):focus-visible {outline-color:var(--court-signal)}
+.spotlight-visual {min-width:0;background:#112b23;display:flex;flex-direction:column;justify-content:center;padding:12px;overflow:hidden}
+.spotlight-demo {animation:dash-demo-in 420ms var(--dash-ease) both}
+.spotlight-demo .exercise-media {aspect-ratio:16/10;border-radius:12px;background:#253b31}
+.spotlight-demo .exercise-media img,.spotlight-demo .exercise-media video {object-fit:contain}
+.spotlight-demo .demo-toggle {min-height:44px;min-width:48px}
+.spotlight-prescription {display:grid;align-content:center;gap:12px;min-height:155px;padding:16px;background:#254b3d;border-radius:12px}
+.spotlight-prescription p {margin:0;color:var(--court-ink)}
+.spotlight-prescription p:first-child {font-size:1.2rem;font-weight:680}
+.prescription-marks {display:flex;flex-wrap:wrap;gap:5px}
+.prescription-marks span {width:12px;height:30px;border-radius:3px;background:var(--court-signal)}
+.spotlight-caption {display:flex;justify-content:space-between;align-items:center;gap:8px 12px;padding:9px 2px 0}
+.spotlight-caption div {min-width:0}
+.spotlight-caption strong,.spotlight-caption span {display:block;overflow-wrap:anywhere}
+.spotlight-caption span {color:var(--court-muted);font-size:.84rem}
+.spotlight-caption button {min-height:44px;padding:5px 8px;line-height:1.2;border:1px solid #a0bbaa;border-radius:8px;color:var(--court-ink)}
+.spotlight-caption button:hover {background:#285542}
+@keyframes dash-panel-in {from{opacity:.35;transform:translateY(12px)}to{opacity:1;transform:none}}
+@keyframes dash-demo-in {from{opacity:.5;transform:scale(.985);clip-path:inset(4% 4% round 12px)}to{opacity:1;transform:none;clip-path:inset(0 round 12px)}}
+@keyframes dash-bar-in {from{transform:scaleY(0)}to{transform:scaleY(1)}}
+@keyframes dash-check {from{stroke-dashoffset:1;opacity:.5}to{stroke-dashoffset:0;opacity:1}}
+@media(max-width:700px) {
+  .workout-spotlight.has-demo {grid-template-columns:minmax(0,1fr)}
+  .activity-dashboard .coach-credit {margin:-6px 0 0}
+}
+@media(max-width:440px) {
+  .role-workspace.activity-dashboard {padding:12px;border-radius:16px}
+  .activity-dashboard .role-masthead h1 {font-size:clamp(1.6rem,7vw,2.15rem)}
+  .activity-dashboard .role-jump button {padding-inline:10px}
+  .activity-dashboard .sheet {padding:12px}
+  .spotlight-visual {padding:9px}
+}
+@media(prefers-reduced-motion:reduce) {
+  .activity-dashboard :is(.role-jump button,.role-signout,.assigned-actions button,.routine-week button,.admin-account-list button) {transition:none}
+  .activity-dashboard :is(.role-jump button,.assigned-actions button,.routine-week button):active {transform:none}
+  .activity-dashboard :is(.dashboard-reveal,.coach-week,.workout-spotlight,.spotlight-demo,.coach-bar,.workout-complete svg path) {animation:none}
+}
