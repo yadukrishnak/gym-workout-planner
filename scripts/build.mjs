@@ -15,6 +15,7 @@ const here = path.dirname(fileURLToPath(import.meta.url))
 const root = path.resolve(here, '..')
 
 const steps = [
+  { label: 'exercise ID index', bin: path.join(here, 'sync-exercise-ids.mjs'), args: ['--check'] },
   { label: 'type-check', bin: path.join(root, 'node_modules', 'typescript', 'bin', 'tsc'), args: ['-b'] },
   { label: 'bundle', bin: path.join(root, 'node_modules', 'vite', 'bin', 'vite.js'), args: ['build'] },
 ]

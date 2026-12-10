@@ -1,4 +1,4 @@
-import { EXERCISE_BY_ID } from '../src/data/exercises/index.ts'
+import { libraryExerciseIds } from './library-exercise-ids.mjs'
 import { ManagementError } from './pilot-admin.mjs'
 
 export const weekdays = ['Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday', 'Sunday']
@@ -22,7 +22,7 @@ export function cleanProgramme(input, id, custom) {
   if (!Array.isArray(input.days) || !input.days.length || input.days.length > 7) fail('Add one to seven training days.')
   const movements = new Map(custom.map(item => [item.id, item]))
   const used = new Set()
-  const known = id => typeof id === 'string' && (Object.hasOwn(EXERCISE_BY_ID, id) || movements.has(id))
+  const known = id => typeof id === 'string' && (libraryExerciseIds.has(id) || movements.has(id))
   const seen = new Set()
   const days = input.days.map(day => {
     if (!day || !weekdays.includes(day.weekday) || seen.has(day.weekday) || !text(day.title, 90) ||
